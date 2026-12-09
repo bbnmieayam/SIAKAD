@@ -8,6 +8,31 @@ package model;
  *
  * @author robbe
  */
-public class User {
+public abstract class  User {
+    private final int idUser;
+    private final String username;
+    private boolean aktif = true;
+
+    protected User(int idUser, String username) {
+        this.idUser = idUser;
+        this.username = username;
+    }
+
+    public int getIdUser() {
+        return idUser;
+    }
+
+    public String getUsername() {
+        return username;
+    }
     
+    public boolean isAktif() {
+        return aktif;
+    }
+    
+    public void setAktif(boolean aktif) {
+        this.aktif = aktif;
+    }
+
+    public abstract String getRole();
 }

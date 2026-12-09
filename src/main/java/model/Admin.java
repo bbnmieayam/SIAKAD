@@ -8,6 +8,13 @@ package model;
  *
  * @author robbe
  */
-public class Admin {
-    
+public class Admin extends User {
+     public Admin(int idUser, String username) {
+        super(idUser, username);
+    }
+
+    @Override
+    public String getRole() {
+        return "ADMIN";
+    }
 }

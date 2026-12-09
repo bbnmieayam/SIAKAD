@@ -28,17 +28,73 @@ public class MahasiswaView extends javax.swing.JFrame {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        labelKelolaMahasiswa = new javax.swing.JLabel();
+        labelNim = new javax.swing.JLabel();
+        labelNama = new javax.swing.JLabel();
+        labelProgramStudi = new javax.swing.JLabel();
+        labelAngkatan = new javax.swing.JLabel();
+        labelEmail = new javax.swing.JLabel();
+        labelAkunLogin = new javax.swing.JLabel();
+        jTextField1 = new javax.swing.JTextField();
+
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+
+        labelKelolaMahasiswa.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        labelKelolaMahasiswa.setText("KELOLA MAHASISWA");
+
+        labelNim.setText("NIM");
+
+        labelNama.setText("Nama");
+
+        labelProgramStudi.setText("Program Studi");
+
+        labelAngkatan.setText("Angkatan");
+
+        labelEmail.setText("Email");
+
+        labelAkunLogin.setText("Akun Login");
+
+        jTextField1.setText("jTextField1");
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 400, Short.MAX_VALUE)
+            .addGroup(layout.createSequentialGroup()
+                .addGap(15, 15, 15)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(labelAkunLogin)
+                    .addComponent(labelEmail)
+                    .addComponent(labelAngkatan)
+                    .addComponent(labelProgramStudi)
+                    .addComponent(labelNama)
+                    .addGroup(layout.createSequentialGroup()
+                        .addComponent(labelNim)
+                        .addGap(77, 77, 77)
+                        .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 226, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(labelKelolaMahasiswa))
+                .addContainerGap(144, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 300, Short.MAX_VALUE)
+            .addGroup(layout.createSequentialGroup()
+                .addGap(18, 18, 18)
+                .addComponent(labelKelolaMahasiswa)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(labelNim)
+                    .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(labelNama)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(labelProgramStudi)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(labelAngkatan)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(labelEmail)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(labelAkunLogin)
+                .addContainerGap(124, Short.MAX_VALUE))
         );
 
         pack();
@@ -70,5 +126,13 @@ public class MahasiswaView extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JTextField jTextField1;
+    private javax.swing.JLabel labelAkunLogin;
+    private javax.swing.JLabel labelAngkatan;
+    private javax.swing.JLabel labelEmail;
+    private javax.swing.JLabel labelKelolaMahasiswa;
+    private javax.swing.JLabel labelNama;
+    private javax.swing.JLabel labelNim;
+    private javax.swing.JLabel labelProgramStudi;
     // End of variables declaration//GEN-END:variables
 }

@@ -4,20 +4,27 @@
  */
 package view;
 
+import java.sql.SQLException;
+import javax.swing.JOptionPane;
+import model.User;
+import viewmodel.LoginViewModel;
 /**
  *
  * @author robbe
  */
 public class LoginView extends javax.swing.JFrame {
-    
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(LoginView.class.getName());
-
+    private final LoginViewModel loginViewModel = new LoginViewModel();
     /**
      * Creates new form LoginView
      */
     public LoginView() {
         initComponents();
+        setLocationRelativeTo(null);
+        getRootPane().setDefaultButton(buttonLogin);
     }
+    
+    
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -28,21 +35,154 @@ public class LoginView extends javax.swing.JFrame {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        panelHeader = new javax.swing.JPanel();
+        labelJudul = new javax.swing.JLabel();
+        labelSubJudul = new javax.swing.JLabel();
+        textFieldUsername = new javax.swing.JTextField();
+        labelUsername = new javax.swing.JLabel();
+        labelPassword = new javax.swing.JLabel();
+        checkBoxTampilkanPassword = new javax.swing.JCheckBox();
+        buttonKeluar = new javax.swing.JButton();
+        buttonLogin = new javax.swing.JButton();
+        passwordFieldPassword = new javax.swing.JPasswordField();
+
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+
+        panelHeader.setBackground(new java.awt.Color(51, 0, 255));
+
+        labelJudul.setBackground(new java.awt.Color(255, 255, 255));
+        labelJudul.setFont(new java.awt.Font("Tahoma", 1, 36)); // NOI18N
+        labelJudul.setForeground(new java.awt.Color(255, 255, 255));
+        labelJudul.setText("SIAKAD");
+
+        labelSubJudul.setFont(new java.awt.Font("Tahoma", 0, 18)); // NOI18N
+        labelSubJudul.setForeground(new java.awt.Color(255, 255, 255));
+        labelSubJudul.setText("Sistem Informasi Akademik");
+
+        javax.swing.GroupLayout panelHeaderLayout = new javax.swing.GroupLayout(panelHeader);
+        panelHeader.setLayout(panelHeaderLayout);
+        panelHeaderLayout.setHorizontalGroup(
+            panelHeaderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(panelHeaderLayout.createSequentialGroup()
+                .addGroup(panelHeaderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(panelHeaderLayout.createSequentialGroup()
+                        .addGap(149, 149, 149)
+                        .addComponent(labelJudul))
+                    .addGroup(panelHeaderLayout.createSequentialGroup()
+                        .addGap(113, 113, 113)
+                        .addComponent(labelSubJudul)))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+        );
+        panelHeaderLayout.setVerticalGroup(
+            panelHeaderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(panelHeaderLayout.createSequentialGroup()
+                .addGap(15, 15, 15)
+                .addComponent(labelJudul)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(labelSubJudul)
+                .addContainerGap(12, Short.MAX_VALUE))
+        );
+
+        textFieldUsername.addActionListener(this::textFieldUsernameActionPerformed);
+
+        labelUsername.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        labelUsername.setText("Username (NIM / NIDN)");
+
+        labelPassword.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        labelPassword.setText("Password");
+
+        checkBoxTampilkanPassword.setText("Tampilkan password");
+        checkBoxTampilkanPassword.addActionListener(this::checkBoxTampilkanPasswordActionPerformed);
+
+        buttonKeluar.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        buttonKeluar.setText("Keluar");
+        buttonKeluar.addActionListener(this::buttonKeluarActionPerformed);
+
+        buttonLogin.setBackground(new java.awt.Color(51, 0, 255));
+        buttonLogin.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        buttonLogin.setForeground(new java.awt.Color(255, 255, 255));
+        buttonLogin.setText("Login");
+        buttonLogin.addActionListener(this::buttonLoginActionPerformed);
+
+        passwordFieldPassword.addActionListener(this::passwordFieldPasswordActionPerformed);
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 400, Short.MAX_VALUE)
+            .addComponent(panelHeader, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addGroup(layout.createSequentialGroup()
+                .addGap(48, 48, 48)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                    .addComponent(labelPassword)
+                    .addComponent(labelUsername)
+                    .addComponent(textFieldUsername)
+                    .addComponent(checkBoxTampilkanPassword, javax.swing.GroupLayout.PREFERRED_SIZE, 140, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGroup(layout.createSequentialGroup()
+                        .addComponent(buttonLogin, javax.swing.GroupLayout.PREFERRED_SIZE, 226, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(18, 18, 18)
+                        .addComponent(buttonKeluar, javax.swing.GroupLayout.PREFERRED_SIZE, 115, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(passwordFieldPassword))
+                .addContainerGap(45, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 300, Short.MAX_VALUE)
+            .addGroup(layout.createSequentialGroup()
+                .addComponent(panelHeader, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(31, 31, 31)
+                .addComponent(labelUsername)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(textFieldUsername, javax.swing.GroupLayout.PREFERRED_SIZE, 33, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(18, 18, 18)
+                .addComponent(labelPassword)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(passwordFieldPassword, javax.swing.GroupLayout.PREFERRED_SIZE, 33, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(checkBoxTampilkanPassword)
+                .addGap(18, 18, 18)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(buttonLogin, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(buttonKeluar, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addContainerGap(26, Short.MAX_VALUE))
         );
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
+
+    private void textFieldUsernameActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_textFieldUsernameActionPerformed
+         passwordFieldPassword.requestFocus();
+    }//GEN-LAST:event_textFieldUsernameActionPerformed
+
+    private void checkBoxTampilkanPasswordActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_checkBoxTampilkanPasswordActionPerformed
+        passwordFieldPassword.setEchoChar(checkBoxTampilkanPassword.isSelected() ? (char) 0 : '\u2022');
+    }//GEN-LAST:event_checkBoxTampilkanPasswordActionPerformed
+
+    private void buttonKeluarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_buttonKeluarActionPerformed
+        System.exit(0);
+    }//GEN-LAST:event_buttonKeluarActionPerformed
+
+    private void buttonLoginActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_buttonLoginActionPerformed
+        try {
+        User user = loginViewModel.login(textFieldUsername.getText(),
+                new String(passwordFieldPassword.getPassword()));
+        switch (user.getRole()) {
+            case "ADMIN" -> new AdminMenuView(user).setVisible(true);
+            case "DOSEN" -> new DosenMenuView(user).setVisible(true);
+            case "MAHASISWA" -> new MahasiswaMenuView(user).setVisible(true);
+            default -> throw new IllegalArgumentException("Role tidak dikenal: " + user.getRole());
+        }
+        dispose();
+    } catch (IllegalArgumentException e) {
+        JOptionPane.showMessageDialog(this, e.getMessage(), "Login gagal", JOptionPane.WARNING_MESSAGE);
+        passwordFieldPassword.setText("");
+    } catch (SQLException e) {
+        JOptionPane.showMessageDialog(this, "Database error: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+    }
+    }//GEN-LAST:event_buttonLoginActionPerformed
+
+    private void passwordFieldPasswordActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_passwordFieldPasswordActionPerformed
+        buttonLogin.doClick();
+    }//GEN-LAST:event_passwordFieldPasswordActionPerformed
 
     /**
      * @param args the command line arguments
@@ -70,5 +210,15 @@ public class LoginView extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton buttonKeluar;
+    private javax.swing.JButton buttonLogin;
+    private javax.swing.JCheckBox checkBoxTampilkanPassword;
+    private javax.swing.JLabel labelJudul;
+    private javax.swing.JLabel labelPassword;
+    private javax.swing.JLabel labelSubJudul;
+    private javax.swing.JLabel labelUsername;
+    private javax.swing.JPanel panelHeader;
+    private javax.swing.JPasswordField passwordFieldPassword;
+    private javax.swing.JTextField textFieldUsername;
     // End of variables declaration//GEN-END:variables
 }
