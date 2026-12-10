@@ -167,7 +167,6 @@ public class LoginView extends javax.swing.JFrame {
                 new String(passwordFieldPassword.getPassword()));
         switch (user.getRole()) {
             case "ADMIN" -> new AdminMenuView(user).setVisible(true);
-            case "DOSEN" -> new DosenMenuView(user).setVisible(true);
             case "MAHASISWA" -> new MahasiswaMenuView(user).setVisible(true);
             default -> throw new IllegalArgumentException("Role tidak dikenal: " + user.getRole());
         }

@@ -4,6 +4,21 @@
  */
 package view;
 
+import dao.FakultasDAO;
+import dao.ProdiDAO;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+import javax.swing.DefaultComboBoxModel;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
+import model.Mahasiswa;
+import model.Prodi;
+import model.User;
+import viewmodel.MahasiswaViewModel;
+import viewmodel.ProdiViewModel;
+import viewmodel.UserViewModel;
+
 /**
  *
  * @author robbe
@@ -12,11 +27,31 @@ public class MahasiswaView extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(MahasiswaView.class.getName());
 
+    private final MahasiswaViewModel mahasiswaViewModel = new MahasiswaViewModel();
+    private final ProdiViewModel prodiViewModel = new ProdiViewModel(new ProdiDAO(), new FakultasDAO());
+    private final UserViewModel userViewModel = new UserViewModel();
+
+    // daftar ini urutannya sama dengan isi tabel / combo box
+    private List<Mahasiswa> daftarMahasiswa = new ArrayList<>();
+    private List<Prodi> daftarProgramStudi = new ArrayList<>();
+    private List<User> daftarAkunMahasiswa = new ArrayList<>();
+
     /**
      * Creates new form MahasiswaView
      */
     public MahasiswaView() {
         initComponents();
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE); // tutup form ini saja, bukan seluruh aplikasi
+        setLocationRelativeTo(null);
+
+        table.getSelectionModel().addListSelectionListener(e -> {
+            int baris = table.getSelectedRow();
+            if (!e.getValueIsAdjusting() && baris >= 0) {
+                isiFormDariBaris(baris);
+            }
+        });
+
+        muatData();
     }
 
     /**
@@ -35,7 +70,19 @@ public class MahasiswaView extends javax.swing.JFrame {
         labelAngkatan = new javax.swing.JLabel();
         labelEmail = new javax.swing.JLabel();
         labelAkunLogin = new javax.swing.JLabel();
-        jTextField1 = new javax.swing.JTextField();
+        textFieldNim = new javax.swing.JTextField();
+        textFieldNama = new javax.swing.JTextField();
+        comboBoxProgramStudi = new javax.swing.JComboBox<>();
+        textFieldAngkatan = new javax.swing.JTextField();
+        textFieldEmail = new javax.swing.JTextField();
+        comboBoxAkunLogin = new javax.swing.JComboBox<>();
+        buttonTambah = new javax.swing.JButton();
+        buttonUbah = new javax.swing.JButton();
+        buttonHapus = new javax.swing.JButton();
+        buttonReset = new javax.swing.JButton();
+        buttonMuatUlang = new javax.swing.JButton();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        table = new javax.swing.JTable();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -54,7 +101,43 @@ public class MahasiswaView extends javax.swing.JFrame {
 
         labelAkunLogin.setText("Akun Login");
 
-        jTextField1.setText("jTextField1");
+        textFieldNim.addActionListener(this::textFieldNimActionPerformed);
+
+        textFieldNama.addActionListener(this::textFieldNamaActionPerformed);
+
+        comboBoxProgramStudi.addActionListener(this::comboBoxProgramStudiActionPerformed);
+
+        textFieldAngkatan.addActionListener(this::textFieldAngkatanActionPerformed);
+
+        textFieldEmail.addActionListener(this::textFieldEmailActionPerformed);
+
+        buttonTambah.setText("Tambah");
+        buttonTambah.addActionListener(this::buttonTambahActionPerformed);
+
+        buttonUbah.setText("Ubah");
+        buttonUbah.addActionListener(this::buttonUbahActionPerformed);
+
+        buttonHapus.setText("Hapus");
+        buttonHapus.addActionListener(this::buttonHapusActionPerformed);
+
+        buttonReset.setText("Reset");
+        buttonReset.addActionListener(this::buttonResetActionPerformed);
+
+        buttonMuatUlang.setText("Muat Ulang");
+        buttonMuatUlang.addActionListener(this::buttonMuatUlangActionPerformed);
+
+        table.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null}
+            },
+            new String [] {
+                "NIM", "Nama", "Program Studi", "Angkatan", "Email", "Akun"
+            }
+        ));
+        jScrollPane1.setViewportView(table);
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
@@ -63,17 +146,38 @@ public class MahasiswaView extends javax.swing.JFrame {
             .addGroup(layout.createSequentialGroup()
                 .addGap(15, 15, 15)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(labelAkunLogin)
-                    .addComponent(labelEmail)
-                    .addComponent(labelAngkatan)
-                    .addComponent(labelProgramStudi)
-                    .addComponent(labelNama)
                     .addGroup(layout.createSequentialGroup()
-                        .addComponent(labelNim)
-                        .addGap(77, 77, 77)
-                        .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 226, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addComponent(labelKelolaMahasiswa))
-                .addContainerGap(144, Short.MAX_VALUE))
+                        .addComponent(buttonTambah)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addComponent(buttonUbah)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addComponent(buttonHapus)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addComponent(buttonReset)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addComponent(buttonMuatUlang))
+                    .addComponent(labelKelolaMahasiswa)
+                    .addGroup(layout.createSequentialGroup()
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(labelNim)
+                            .addComponent(labelNama)
+                            .addComponent(labelProgramStudi)
+                            .addComponent(labelAngkatan)
+                            .addComponent(labelEmail)
+                            .addComponent(labelAkunLogin))
+                        .addGap(43, 43, 43)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                            .addComponent(textFieldNim)
+                            .addComponent(textFieldNama)
+                            .addComponent(comboBoxProgramStudi, 0, 255, Short.MAX_VALUE)
+                            .addComponent(textFieldAngkatan)
+                            .addComponent(textFieldEmail)
+                            .addComponent(comboBoxAkunLogin, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+            .addGroup(layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 513, Short.MAX_VALUE)
+                .addContainerGap())
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -83,22 +187,261 @@ public class MahasiswaView extends javax.swing.JFrame {
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(labelNim)
-                    .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(textFieldNim, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(labelNama)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(labelNama)
+                    .addComponent(textFieldNama, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(labelProgramStudi)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(labelProgramStudi)
+                    .addComponent(comboBoxProgramStudi, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(labelAngkatan)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(labelAngkatan)
+                    .addComponent(textFieldAngkatan, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(labelEmail)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(labelEmail)
+                    .addComponent(textFieldEmail, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(labelAkunLogin)
-                .addContainerGap(124, Short.MAX_VALUE))
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(labelAkunLogin)
+                    .addComponent(comboBoxAkunLogin, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(18, 18, 18)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(buttonTambah)
+                    .addComponent(buttonUbah)
+                    .addComponent(buttonHapus)
+                    .addComponent(buttonReset)
+                    .addComponent(buttonMuatUlang))
+                .addGap(18, 18, 18)
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 204, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
+
+    private void textFieldNimActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_textFieldNimActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_textFieldNimActionPerformed
+
+    private void textFieldNamaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_textFieldNamaActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_textFieldNamaActionPerformed
+
+    private void comboBoxProgramStudiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_comboBoxProgramStudiActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_comboBoxProgramStudiActionPerformed
+
+    private void textFieldAngkatanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_textFieldAngkatanActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_textFieldAngkatanActionPerformed
+
+    private void textFieldEmailActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_textFieldEmailActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_textFieldEmailActionPerformed
+
+    private void buttonTambahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_buttonTambahActionPerformed
+        try {
+            mahasiswaViewModel.tambah(
+                    idAkunTerpilih(),
+                    idProgramStudiTerpilih(),
+                    textFieldNim.getText(),
+                    textFieldNama.getText(),
+                    textFieldAngkatan.getText(),
+                    textFieldEmail.getText());
+            muatData();
+            kosongkanForm();
+        } catch (IllegalArgumentException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage(), "Validasi", JOptionPane.WARNING_MESSAGE);
+        } catch (SQLException e) {
+            tampilkanError(e);
+        }
+    }//GEN-LAST:event_buttonTambahActionPerformed
+
+    private void buttonUbahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_buttonUbahActionPerformed
+        int baris = table.getSelectedRow();
+        if (baris < 0) {
+            JOptionPane.showMessageDialog(this, "Pilih data di tabel terlebih dahulu.");
+            return;
+        }
+        Mahasiswa terpilih = daftarMahasiswa.get(baris);
+        try {
+            mahasiswaViewModel.ubah(
+                    terpilih.getIdMahasiswa(),
+                    idAkunTerpilih(),
+                    idProgramStudiTerpilih(),
+                    textFieldNim.getText(),
+                    textFieldNama.getText(),
+                    textFieldAngkatan.getText(),
+                    textFieldEmail.getText());
+            muatData();
+            table.setRowSelectionInterval(baris, baris);
+        } catch (IllegalArgumentException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage(), "Validasi", JOptionPane.WARNING_MESSAGE);
+        } catch (SQLException e) {
+            tampilkanError(e);
+        }
+    }//GEN-LAST:event_buttonUbahActionPerformed
+
+    private void buttonHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_buttonHapusActionPerformed
+        int baris = table.getSelectedRow();
+        if (baris < 0) {
+            JOptionPane.showMessageDialog(this, "Pilih data di tabel terlebih dahulu.");
+            return;
+        }
+        if (JOptionPane.showConfirmDialog(this, "Hapus data yang dipilih?", "Konfirmasi",
+                JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) {
+            return;
+        }
+        try {
+            mahasiswaViewModel.hapus(daftarMahasiswa.get(baris).getIdMahasiswa());
+            muatData();
+            kosongkanForm();
+        } catch (IllegalArgumentException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage(), "Validasi", JOptionPane.WARNING_MESSAGE);
+        } catch (SQLException e) {
+            tampilkanError(e);
+        }
+    }//GEN-LAST:event_buttonHapusActionPerformed
+
+    private void buttonResetActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_buttonResetActionPerformed
+        kosongkanForm();
+    }//GEN-LAST:event_buttonResetActionPerformed
+
+    private void buttonMuatUlangActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_buttonMuatUlangActionPerformed
+        muatData();
+    }//GEN-LAST:event_buttonMuatUlangActionPerformed
+
+    // ===== method bantu (di luar kode hasil Form Editor) =====
+
+    private void muatData() {
+        try {
+            prodiViewModel.loadProdi();
+            daftarProgramStudi = prodiViewModel.getProdiList();
+
+            daftarAkunMahasiswa = new ArrayList<>();
+            for (User akun : userViewModel.getAll()) {
+                if (akun.getRole().equals("MAHASISWA")) {
+                    daftarAkunMahasiswa.add(akun);
+                }
+            }
+
+            daftarMahasiswa = mahasiswaViewModel.getAll();
+        } catch (SQLException e) {
+            tampilkanError(e);
+            return;
+        }
+        isiComboBox();
+        isiTabel();
+    }
+
+    private void isiComboBox() {
+        DefaultComboBoxModel<String> modelProgramStudi = new DefaultComboBoxModel<>();
+        for (Prodi prodi : daftarProgramStudi) {
+            modelProgramStudi.addElement(prodi.toString());
+        }
+        comboBoxProgramStudi.setModel(modelProgramStudi);
+        comboBoxProgramStudi.setSelectedIndex(-1);
+
+        DefaultComboBoxModel<String> modelAkunLogin = new DefaultComboBoxModel<>();
+        modelAkunLogin.addElement("(tanpa akun)");
+        for (User akun : daftarAkunMahasiswa) {
+            modelAkunLogin.addElement(akun.getUsername());
+        }
+        comboBoxAkunLogin.setModel(modelAkunLogin);
+        comboBoxAkunLogin.setSelectedIndex(0);
+    }
+
+    private void isiTabel() {
+        DefaultTableModel modelTabel = new DefaultTableModel(
+                new String[]{"NIM", "Nama", "Program Studi", "Angkatan", "Email", "Akun"}, 0) {
+            @Override
+            public boolean isCellEditable(int baris, int kolom) {
+                return false;
+            }
+        };
+        for (Mahasiswa mahasiswa : daftarMahasiswa) {
+            modelTabel.addRow(new Object[]{
+                mahasiswa.getNim(),
+                mahasiswa.getNama(),
+                cariNamaProgramStudi(mahasiswa.getIdProdi()),
+                mahasiswa.getAngkatan(),
+                mahasiswa.getEmail() == null ? "" : mahasiswa.getEmail(),
+                cariUsername(mahasiswa.getIdUser())
+            });
+        }
+        table.setModel(modelTabel);
+    }
+
+    private void isiFormDariBaris(int baris) {
+        Mahasiswa mahasiswa = daftarMahasiswa.get(baris);
+        textFieldNim.setText(mahasiswa.getNim());
+        textFieldNama.setText(mahasiswa.getNama());
+        textFieldAngkatan.setText(String.valueOf(mahasiswa.getAngkatan()));
+        textFieldEmail.setText(mahasiswa.getEmail() == null ? "" : mahasiswa.getEmail());
+
+        comboBoxProgramStudi.setSelectedIndex(-1);
+        for (int i = 0; i < daftarProgramStudi.size(); i++) {
+            if (daftarProgramStudi.get(i).getIdProdi() == mahasiswa.getIdProdi()) {
+                comboBoxProgramStudi.setSelectedIndex(i);
+            }
+        }
+
+        comboBoxAkunLogin.setSelectedIndex(0); // 0 = tanpa akun
+        for (int i = 0; i < daftarAkunMahasiswa.size(); i++) {
+            if (daftarAkunMahasiswa.get(i).getIdUser() == mahasiswa.getIdUser()) {
+                comboBoxAkunLogin.setSelectedIndex(i + 1);
+            }
+        }
+    }
+
+    private void kosongkanForm() {
+        textFieldNim.setText("");
+        textFieldNama.setText("");
+        textFieldAngkatan.setText("");
+        textFieldEmail.setText("");
+        comboBoxProgramStudi.setSelectedIndex(-1);
+        comboBoxAkunLogin.setSelectedIndex(0);
+        table.clearSelection();
+        textFieldNim.requestFocus();
+    }
+
+    // 0 artinya belum ada pilihan, nanti ditolak oleh validasi di ViewModel
+    private int idProgramStudiTerpilih() {
+        int indeks = comboBoxProgramStudi.getSelectedIndex();
+        return indeks < 0 ? 0 : daftarProgramStudi.get(indeks).getIdProdi();
+    }
+
+    // 0 artinya mahasiswa belum punya akun login
+    private int idAkunTerpilih() {
+        int indeks = comboBoxAkunLogin.getSelectedIndex();
+        return indeks <= 0 ? 0 : daftarAkunMahasiswa.get(indeks - 1).getIdUser();
+    }
+
+    private String cariNamaProgramStudi(int idProdi) {
+        for (Prodi prodi : daftarProgramStudi) {
+            if (prodi.getIdProdi() == idProdi) {
+                return prodi.getNamaProdi();
+            }
+        }
+        return "";
+    }
+
+    private String cariUsername(int idUser) {
+        for (User akun : daftarAkunMahasiswa) {
+            if (akun.getIdUser() == idUser) {
+                return akun.getUsername();
+            }
+        }
+        return "-";
+    }
+
+    private void tampilkanError(SQLException e) {
+        JOptionPane.showMessageDialog(this, "Database error: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+    }
 
     /**
      * @param args the command line arguments
@@ -126,7 +469,14 @@ public class MahasiswaView extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JTextField jTextField1;
+    private javax.swing.JButton buttonHapus;
+    private javax.swing.JButton buttonMuatUlang;
+    private javax.swing.JButton buttonReset;
+    private javax.swing.JButton buttonTambah;
+    private javax.swing.JButton buttonUbah;
+    private javax.swing.JComboBox<String> comboBoxAkunLogin;
+    private javax.swing.JComboBox<String> comboBoxProgramStudi;
+    private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JLabel labelAkunLogin;
     private javax.swing.JLabel labelAngkatan;
     private javax.swing.JLabel labelEmail;
@@ -134,5 +484,11 @@ public class MahasiswaView extends javax.swing.JFrame {
     private javax.swing.JLabel labelNama;
     private javax.swing.JLabel labelNim;
     private javax.swing.JLabel labelProgramStudi;
+    private javax.swing.JTable table;
+    private javax.swing.JTextField textFieldAngkatan;
+    private javax.swing.JTextField textFieldEmail;
+    private javax.swing.JTextField textFieldNama;
+    private javax.swing.JTextField textFieldNim;
     // End of variables declaration//GEN-END:variables
 }
+

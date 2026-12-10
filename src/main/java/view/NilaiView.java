@@ -4,6 +4,18 @@
  */
 package view;
 
+import java.math.BigDecimal;
+import java.sql.SQLException;
+import java.util.List;
+import javax.swing.JOptionPane;
+import javax.swing.SwingConstants;
+import javax.swing.table.DefaultTableCellRenderer;
+import javax.swing.table.DefaultTableModel;
+import model.Mahasiswa;
+import model.Nilai;
+import viewmodel.MahasiswaViewModel;
+import viewmodel.NilaiViewModel;
+
 /**
  *
  * @author robbe
@@ -12,11 +24,74 @@ public class NilaiView extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(NilaiView.class.getName());
 
+    private final NilaiViewModel nilaiViewModel = new NilaiViewModel();
+    private final MahasiswaViewModel mahasiswaViewModel = new MahasiswaViewModel();
+    private int idUser = 0;
+
     /**
      * Creates new form NilaiView
      */
     public NilaiView() {
         initComponents();
+        siapkanTabel();
+    }
+
+    // dipakai dari menu mahasiswa: new NilaiView(user.getIdUser())
+    public NilaiView(int idUser) {
+        this();
+        this.idUser = idUser;
+        muatData();
+    }
+
+    // menyiapkan form: tutup form tidak mematikan aplikasi, tabel tidak bisa diedit, angka rata tengah
+    private void siapkanTabel() {
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+
+        DefaultTableModel model = new DefaultTableModel(
+                new String[]{"Mata Kuliah", "Tugas", "UTS", "UAS", "Akhir", "Huruf"}, 0) {
+            @Override
+            public boolean isCellEditable(int baris, int kolom) {
+                return false;
+            }
+        };
+        tableNilai.setModel(model);
+        tableNilai.getColumnModel().getColumn(0).setPreferredWidth(200);
+
+        DefaultTableCellRenderer tengah = new DefaultTableCellRenderer();
+        tengah.setHorizontalAlignment(SwingConstants.CENTER);
+        for (int i = 1; i < model.getColumnCount(); i++) {
+            tableNilai.getColumnModel().getColumn(i).setCellRenderer(tengah);
+        }
+
+        labelNilaiIpk.setText("-");
+    }
+
+    // mengambil nilai mahasiswa yang login lalu mengisi tabel dan IPK
+    private void muatData() {
+        try {
+            Mahasiswa mahasiswa = mahasiswaViewModel.getByIdUser(idUser);
+            if (mahasiswa == null) {
+                JOptionPane.showMessageDialog(this, "Data mahasiswa untuk akun ini belum ada", "Validasi", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+
+            List<Nilai> daftarNilai = nilaiViewModel.getNilaiMahasiswa(mahasiswa.getIdMahasiswa());
+
+            DefaultTableModel model = (DefaultTableModel) tableNilai.getModel();
+            model.setRowCount(0);
+            for (Nilai nilai : daftarNilai) {
+                model.addRow(nilaiViewModel.barisMahasiswa(nilai));
+            }
+
+            BigDecimal ipk = nilaiViewModel.hitungIpk(daftarNilai);
+            labelNilaiIpk.setText(nilaiViewModel.formatDuaDesimal(ipk));
+        } catch (SQLException e) {
+            tampilkanError(e);
+        }
+    }
+
+    private void tampilkanError(SQLException e) {
+        JOptionPane.showMessageDialog(this, "Database error: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
     }
 
     /**
@@ -28,21 +103,107 @@ public class NilaiView extends javax.swing.JFrame {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        labelNilaiSaya = new javax.swing.JLabel();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        tableNilai = new javax.swing.JTable();
+        labelKeterangan = new javax.swing.JLabel();
+        jPanel1 = new javax.swing.JPanel();
+        labelIPK = new javax.swing.JLabel();
+        labelNilaiIpk = new javax.swing.JLabel();
+        buttonKembali = new javax.swing.JButton();
+
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+
+        labelNilaiSaya.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        labelNilaiSaya.setText("NILAI SAYA");
+
+        tableNilai.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null}
+            },
+            new String [] {
+                "Mata Kuliah", "Tugas", "UTS", "UAS", "Akhir", "Huruf"
+            }
+        ));
+        jScrollPane1.setViewportView(tableNilai);
+
+        labelKeterangan.setText("Keterangan: nilai akhir muncul setelah Tugas, UTS, dan UAS terisi");
+
+        jPanel1.setBackground(new java.awt.Color(255, 255, 255));
+
+        labelIPK.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
+        labelIPK.setText("IPK: ");
+
+        labelNilaiIpk.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
+        labelNilaiIpk.setText("-");
+
+        javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
+        jPanel1.setLayout(jPanel1Layout);
+        jPanel1Layout.setHorizontalGroup(
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel1Layout.createSequentialGroup()
+                .addGap(16, 16, 16)
+                .addComponent(labelIPK)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(labelNilaiIpk)
+                .addContainerGap(26, Short.MAX_VALUE))
+        );
+        jPanel1Layout.setVerticalGroup(
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(labelIPK)
+                    .addComponent(labelNilaiIpk))
+                .addContainerGap())
+        );
+
+        buttonKembali.setText("Kembali");
+        buttonKembali.addActionListener(this::buttonKembaliActionPerformed);
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 400, Short.MAX_VALUE)
+            .addGroup(layout.createSequentialGroup()
+                .addGap(20, 20, 20)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addGroup(layout.createSequentialGroup()
+                        .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(366, 366, 366)
+                        .addComponent(buttonKembali))
+                    .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                        .addComponent(labelNilaiSaya)
+                        .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 532, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(labelKeterangan)))
+                .addContainerGap(17, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 300, Short.MAX_VALUE)
+            .addGroup(layout.createSequentialGroup()
+                .addGap(21, 21, 21)
+                .addComponent(labelNilaiSaya)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 275, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(18, 18, 18)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addGroup(layout.createSequentialGroup()
+                        .addComponent(labelKeterangan)
+                        .addGap(12, 12, 12)
+                        .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(buttonKembali))
+                .addContainerGap(29, Short.MAX_VALUE))
         );
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
+
+    private void buttonKembaliActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_buttonKembaliActionPerformed
+        dispose();
+    }//GEN-LAST:event_buttonKembaliActionPerformed
 
     /**
      * @param args the command line arguments
@@ -70,5 +231,13 @@ public class NilaiView extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton buttonKembali;
+    private javax.swing.JPanel jPanel1;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JLabel labelIPK;
+    private javax.swing.JLabel labelKeterangan;
+    private javax.swing.JLabel labelNilaiIpk;
+    private javax.swing.JLabel labelNilaiSaya;
+    private javax.swing.JTable tableNilai;
     // End of variables declaration//GEN-END:variables
 }

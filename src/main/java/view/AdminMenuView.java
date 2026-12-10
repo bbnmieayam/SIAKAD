@@ -4,6 +4,10 @@
  */
 package view;
 
+import javax.swing.JFrame;
+import javax.swing.JOptionPane;
+import model.User;
+
 /**
  *
  * @author robbe
@@ -12,11 +16,21 @@ public class AdminMenuView extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(AdminMenuView.class.getName());
 
+    private User userLogin; // akun admin yang sedang login
+
     /**
      * Creates new form AdminMenuView
      */
     public AdminMenuView() {
         initComponents();
+        setLocationRelativeTo(null);
+    }
+
+    // dipakai oleh LoginView setelah login berhasil
+    public AdminMenuView(User userLogin) {
+        this();
+        this.userLogin = userLogin;
+        labelUser.setText(userLogin.getUsername());
     }
 
     /**
@@ -28,21 +42,258 @@ public class AdminMenuView extends javax.swing.JFrame {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        jButton1 = new javax.swing.JButton();
+        jPanel1 = new javax.swing.JPanel();
+        labelJudul = new javax.swing.JLabel();
+        labelMenuAdmin = new javax.swing.JLabel();
+        labelUser = new javax.swing.JLabel();
+        labelDataMaster = new javax.swing.JLabel();
+        labelProsesAkademik = new javax.swing.JLabel();
+        buttonUser = new javax.swing.JButton();
+        buttonFakultas = new javax.swing.JButton();
+        buttonProgramStudi = new javax.swing.JButton();
+        buttonMahasiswa = new javax.swing.JButton();
+        buttonDosen = new javax.swing.JButton();
+        buttonRuangan = new javax.swing.JButton();
+        buttonPeriodeKuliah = new javax.swing.JButton();
+        buttonMataKuliah = new javax.swing.JButton();
+        buttonJadwalKuliah = new javax.swing.JButton();
+        buttonKst = new javax.swing.JButton();
+        buttonTugas = new javax.swing.JButton();
+        buttonPenilaian = new javax.swing.JButton();
+        buttonLogout = new javax.swing.JButton();
+
+        jButton1.setText("jButton1");
+
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+
+        jPanel1.setBackground(new java.awt.Color(51, 0, 255));
+
+        labelJudul.setBackground(new java.awt.Color(255, 255, 255));
+        labelJudul.setFont(new java.awt.Font("Tahoma", 1, 36)); // NOI18N
+        labelJudul.setForeground(new java.awt.Color(255, 255, 255));
+        labelJudul.setText("SIAKAD");
+
+        labelMenuAdmin.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
+        labelMenuAdmin.setForeground(new java.awt.Color(255, 255, 255));
+        labelMenuAdmin.setText("Menu Admin");
+
+        labelUser.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        labelUser.setForeground(new java.awt.Color(255, 255, 255));
+        labelUser.setText("User");
+
+        javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
+        jPanel1.setLayout(jPanel1Layout);
+        jPanel1Layout.setHorizontalGroup(
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel1Layout.createSequentialGroup()
+                .addGap(30, 30, 30)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addComponent(labelMenuAdmin)
+                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addComponent(labelJudul)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(labelUser)
+                        .addGap(39, 39, 39))))
+        );
+        jPanel1Layout.setVerticalGroup(
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel1Layout.createSequentialGroup()
+                .addGap(18, 18, 18)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(labelJudul, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(labelUser))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(labelMenuAdmin)
+                .addContainerGap(19, Short.MAX_VALUE))
+        );
+
+        labelDataMaster.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        labelDataMaster.setText("DATA MASTER");
+
+        labelProsesAkademik.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        labelProsesAkademik.setText("PROSES AKADEMIK");
+
+        buttonUser.setText("User");
+        buttonUser.addActionListener(this::buttonUserActionPerformed);
+
+        buttonFakultas.setText("Fakultas");
+        buttonFakultas.addActionListener(this::buttonFakultasActionPerformed);
+
+        buttonProgramStudi.setText("Program Studi");
+        buttonProgramStudi.addActionListener(this::buttonProgramStudiActionPerformed);
+
+        buttonMahasiswa.setText("Mahasiswa");
+        buttonMahasiswa.addActionListener(this::buttonMahasiswaActionPerformed);
+
+        buttonDosen.setText("Dosen");
+        buttonDosen.addActionListener(this::buttonDosenActionPerformed);
+
+        buttonRuangan.setText("Ruangan");
+        buttonRuangan.addActionListener(this::buttonRuanganActionPerformed);
+
+        buttonPeriodeKuliah.setText("Periode Kuliah");
+        buttonPeriodeKuliah.addActionListener(this::buttonPeriodeKuliahActionPerformed);
+
+        buttonMataKuliah.setText("Mata Kuliah");
+        buttonMataKuliah.addActionListener(this::buttonMataKuliahActionPerformed);
+
+        buttonJadwalKuliah.setText("Jadwal Kuliah");
+        buttonJadwalKuliah.addActionListener(this::buttonJadwalKuliahActionPerformed);
+
+        buttonKst.setText("KST");
+        buttonKst.addActionListener(this::buttonKstActionPerformed);
+
+        buttonTugas.setText("Tugas");
+        buttonTugas.addActionListener(this::buttonTugasActionPerformed);
+
+        buttonPenilaian.setText("Penilaian");
+        buttonPenilaian.addActionListener(this::buttonPenilaianActionPerformed);
+
+        buttonLogout.setText("Logout");
+        buttonLogout.addActionListener(this::buttonLogoutActionPerformed);
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 400, Short.MAX_VALUE)
+            .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addGroup(layout.createSequentialGroup()
+                .addGap(34, 34, 34)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addComponent(buttonLogout)
+                    .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                        .addGroup(layout.createSequentialGroup()
+                            .addComponent(buttonKst, javax.swing.GroupLayout.PREFERRED_SIZE, 170, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addGap(18, 18, 18)
+                            .addComponent(buttonTugas, javax.swing.GroupLayout.PREFERRED_SIZE, 170, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addGap(18, 18, 18)
+                            .addComponent(buttonPenilaian, javax.swing.GroupLayout.PREFERRED_SIZE, 170, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addComponent(labelDataMaster)
+                        .addGroup(layout.createSequentialGroup()
+                            .addComponent(buttonUser, javax.swing.GroupLayout.PREFERRED_SIZE, 170, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addGap(18, 18, 18)
+                            .addComponent(buttonFakultas, javax.swing.GroupLayout.PREFERRED_SIZE, 170, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addGap(18, 18, 18)
+                            .addComponent(buttonProgramStudi, javax.swing.GroupLayout.PREFERRED_SIZE, 170, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGroup(layout.createSequentialGroup()
+                            .addComponent(buttonMahasiswa, javax.swing.GroupLayout.PREFERRED_SIZE, 170, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addGap(18, 18, 18)
+                            .addComponent(buttonDosen, javax.swing.GroupLayout.PREFERRED_SIZE, 170, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addGap(18, 18, 18)
+                            .addComponent(buttonMataKuliah, javax.swing.GroupLayout.PREFERRED_SIZE, 170, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGroup(layout.createSequentialGroup()
+                            .addComponent(buttonPeriodeKuliah, javax.swing.GroupLayout.PREFERRED_SIZE, 170, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addGap(18, 18, 18)
+                            .addComponent(buttonRuangan, javax.swing.GroupLayout.PREFERRED_SIZE, 170, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addGap(18, 18, 18)
+                            .addComponent(buttonJadwalKuliah, javax.swing.GroupLayout.PREFERRED_SIZE, 170, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addComponent(labelProsesAkademik)))
+                .addContainerGap(35, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 300, Short.MAX_VALUE)
+            .addGroup(layout.createSequentialGroup()
+                .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(18, 18, 18)
+                .addComponent(labelDataMaster)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(buttonUser, javax.swing.GroupLayout.PREFERRED_SIZE, 64, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(buttonFakultas, javax.swing.GroupLayout.PREFERRED_SIZE, 64, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(buttonProgramStudi, javax.swing.GroupLayout.PREFERRED_SIZE, 64, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(18, 18, 18)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(buttonMahasiswa, javax.swing.GroupLayout.PREFERRED_SIZE, 64, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(buttonDosen, javax.swing.GroupLayout.PREFERRED_SIZE, 64, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(buttonMataKuliah, javax.swing.GroupLayout.PREFERRED_SIZE, 64, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(18, 18, 18)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(buttonPeriodeKuliah, javax.swing.GroupLayout.PREFERRED_SIZE, 64, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(buttonRuangan, javax.swing.GroupLayout.PREFERRED_SIZE, 64, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(buttonJadwalKuliah, javax.swing.GroupLayout.PREFERRED_SIZE, 64, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(26, 26, 26)
+                .addComponent(labelProsesAkademik)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(buttonKst, javax.swing.GroupLayout.PREFERRED_SIZE, 64, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(buttonTugas, javax.swing.GroupLayout.PREFERRED_SIZE, 64, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(buttonPenilaian, javax.swing.GroupLayout.PREFERRED_SIZE, 64, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 29, Short.MAX_VALUE)
+                .addComponent(buttonLogout)
+                .addGap(24, 24, 24))
         );
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
+
+    private void buttonUserActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_buttonUserActionPerformed
+        bukaForm(new UserView(userLogin == null ? 0 : userLogin.getIdUser()));
+    }//GEN-LAST:event_buttonUserActionPerformed
+
+    private void buttonFakultasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_buttonFakultasActionPerformed
+        bukaForm(new FakultasView());
+    }//GEN-LAST:event_buttonFakultasActionPerformed
+
+    private void buttonProgramStudiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_buttonProgramStudiActionPerformed
+        bukaForm(new ProdiView());
+    }//GEN-LAST:event_buttonProgramStudiActionPerformed
+
+    private void buttonMahasiswaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_buttonMahasiswaActionPerformed
+        bukaForm(new MahasiswaView());
+    }//GEN-LAST:event_buttonMahasiswaActionPerformed
+
+    private void buttonDosenActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_buttonDosenActionPerformed
+        bukaForm(new DosenView());
+    }//GEN-LAST:event_buttonDosenActionPerformed
+
+    private void buttonMataKuliahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_buttonMataKuliahActionPerformed
+        bukaForm(new MataKuliahView());
+    }//GEN-LAST:event_buttonMataKuliahActionPerformed
+
+    private void buttonPeriodeKuliahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_buttonPeriodeKuliahActionPerformed
+        bukaForm(new PeriodeView());
+    }//GEN-LAST:event_buttonPeriodeKuliahActionPerformed
+
+    private void buttonRuanganActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_buttonRuanganActionPerformed
+        JOptionPane.showMessageDialog(this, "Form Ruangan belum tersedia.");
+    }//GEN-LAST:event_buttonRuanganActionPerformed
+
+    private void buttonJadwalKuliahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_buttonJadwalKuliahActionPerformed
+        bukaForm(new JadwalView());
+    }//GEN-LAST:event_buttonJadwalKuliahActionPerformed
+
+    private void buttonPenilaianActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_buttonPenilaianActionPerformed
+        bukaForm(new NilaiView());
+    }//GEN-LAST:event_buttonPenilaianActionPerformed
+
+    private void buttonLogoutActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_buttonLogoutActionPerformed
+        if (JOptionPane.showConfirmDialog(this, "Keluar dari aplikasi?", "Logout",
+                JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) {
+            return;
+        }
+        new LoginView().setVisible(true);
+        dispose();
+    }//GEN-LAST:event_buttonLogoutActionPerformed
+
+    private void buttonKstActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_buttonKstActionPerformed
+        bukaForm(new KstAdminView());
+    }//GEN-LAST:event_buttonKstActionPerformed
+
+    private void buttonTugasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_buttonTugasActionPerformed
+        bukaForm(new TugasView());
+    }//GEN-LAST:event_buttonTugasActionPerformed
+
+    // ===== method bantu (di luar kode hasil Form Editor) =====
+
+    // Menutup form yang dibuka dari menu ini hanya menutup form itu, bukan seluruh aplikasi.
+    private void bukaForm(JFrame form) {
+        form.setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        form.setLocationRelativeTo(this);
+        form.setVisible(true);
+    }
 
     /**
      * @param args the command line arguments
@@ -70,5 +321,25 @@ public class AdminMenuView extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton buttonDosen;
+    private javax.swing.JButton buttonFakultas;
+    private javax.swing.JButton buttonJadwalKuliah;
+    private javax.swing.JButton buttonKst;
+    private javax.swing.JButton buttonLogout;
+    private javax.swing.JButton buttonMahasiswa;
+    private javax.swing.JButton buttonMataKuliah;
+    private javax.swing.JButton buttonPenilaian;
+    private javax.swing.JButton buttonPeriodeKuliah;
+    private javax.swing.JButton buttonProgramStudi;
+    private javax.swing.JButton buttonRuangan;
+    private javax.swing.JButton buttonTugas;
+    private javax.swing.JButton buttonUser;
+    private javax.swing.JButton jButton1;
+    private javax.swing.JPanel jPanel1;
+    private javax.swing.JLabel labelDataMaster;
+    private javax.swing.JLabel labelJudul;
+    private javax.swing.JLabel labelMenuAdmin;
+    private javax.swing.JLabel labelProsesAkademik;
+    private javax.swing.JLabel labelUser;
     // End of variables declaration//GEN-END:variables
 }

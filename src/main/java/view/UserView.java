@@ -4,6 +4,13 @@
  */
 package view;
 
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
+import model.User;
+import viewmodel.UserViewModel;
 /**
  *
  * @author robbe
@@ -11,12 +18,87 @@ package view;
 public class UserView extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(UserView.class.getName());
-
+    
+    private final UserViewModel userViewModel = new UserViewModel();
+    private final int idUserLogin;                      
+    private List<User> daftarUser = new ArrayList<>();  
+    private User userDipilih = null;   
     /**
      * Creates new form UserView
      */
-    public UserView() {
+    public UserView (int idUserLogin) {
+        this.idUserLogin = idUserLogin;
         initComponents();
+        setLocationRelativeTo(null);
+        setDefaultCloseOperation(DISPOSE_ON_CLOSE);
+        
+        comboBoxRole.setModel(new javax.swing.DefaultComboBoxModel<>(
+                new String[]{"ADMIN", "DOSEN", "MAHASISWA"}));
+        comboBoxRole.setSelectedIndex(-1);
+
+        tableUser.setModel(new DefaultTableModel(
+                new Object[]{"Username", "Role", "Status"}, 0) {
+            @Override
+            public boolean isCellEditable(int baris, int kolom) {
+                return false;
+            }
+        });
+        tableUser.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                isiFormDariBaris();
+            }
+        });
+
+        muatData();
+    }
+
+    private void muatData() {
+        try {
+            daftarUser = userViewModel.getAll();
+            DefaultTableModel model = (DefaultTableModel) tableUser.getModel();
+            model.setRowCount(0);
+            for (User user : daftarUser) {
+                model.addRow(new Object[]{
+                    user.getUsername(),
+                    user.getRole(),
+                    user.isAktif() ? "Aktif" : "Nonaktif"
+                });
+            }
+        } catch (SQLException e) {
+            tampilkanErrorDatabase(e);
+        }
+    }
+    
+    private void isiFormDariBaris() {
+        int baris = tableUser.getSelectedRow();
+        if (baris < 0) {
+            return;
+        }
+        userDipilih = daftarUser.get(baris);
+        textFieldUsername.setText(userDipilih.getUsername());
+        passwordFieldPassword.setText("");                  // kosong = password tidak diganti
+        comboBoxRole.setSelectedItem(userDipilih.getRole());
+        comboBoxRole.setEnabled(false);                     // role tidak boleh diubah
+        checkBoxAkunAktif.setSelected(userDipilih.isAktif());
+    }
+    
+    private void bersihkanForm() {
+        textFieldUsername.setText("");
+        passwordFieldPassword.setText("");
+        comboBoxRole.setSelectedIndex(-1);
+        comboBoxRole.setEnabled(true);
+        checkBoxAkunAktif.setSelected(true);
+        userDipilih = null;
+        tableUser.clearSelection();
+    }
+     private void tampilkanErrorDatabase(SQLException e) {
+        JOptionPane.showMessageDialog(this, "Kesalahan database: " + e.getMessage(),
+                "Error", JOptionPane.ERROR_MESSAGE);
+    }
+    
+     private void tampilkanPeringatan(String pesan) {
+        JOptionPane.showMessageDialog(this, pesan, "Peringatan", JOptionPane.WARNING_MESSAGE);
     }
 
     /**
@@ -28,35 +110,22 @@ public class UserView extends javax.swing.JFrame {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
-        jScrollPane1 = new javax.swing.JScrollPane();
-        jTable1 = new javax.swing.JTable();
         labelFormUser = new javax.swing.JLabel();
         labelUsername = new javax.swing.JLabel();
         textFieldUsername = new javax.swing.JTextField();
         passwordFieldPassword = new javax.swing.JPasswordField();
         labelPassword = new javax.swing.JLabel();
-        jComboBox1 = new javax.swing.JComboBox<>();
-        jLabel1 = new javax.swing.JLabel();
+        comboBoxRole = new javax.swing.JComboBox<>();
+        labelRole = new javax.swing.JLabel();
         buttonTambah = new javax.swing.JButton();
         buttonUbah = new javax.swing.JButton();
         buttonHapus = new javax.swing.JButton();
         buttonReset = new javax.swing.JButton();
         buttonMuatUlang = new javax.swing.JButton();
         jScrollPane2 = new javax.swing.JScrollPane();
-        jTable2 = new javax.swing.JTable();
-
-        jTable1.setModel(new javax.swing.table.DefaultTableModel(
-            new Object [][] {
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null}
-            },
-            new String [] {
-                "Title 1", "Title 2", "Title 3", "Title 4"
-            }
-        ));
-        jScrollPane1.setViewportView(jTable1);
+        tableUser = new javax.swing.JTable();
+        jCheckBox1 = new javax.swing.JCheckBox();
+        checkBoxAkunAktif = new javax.swing.JCheckBox();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -71,9 +140,9 @@ public class UserView extends javax.swing.JFrame {
 
         labelPassword.setText("Password");
 
-        jComboBox1.addActionListener(this::jComboBox1ActionPerformed);
+        comboBoxRole.addActionListener(this::comboBoxRoleActionPerformed);
 
-        jLabel1.setText("Role");
+        labelRole.setText("Role");
 
         buttonTambah.setText("Tambah");
         buttonTambah.addActionListener(this::buttonTambahActionPerformed);
@@ -90,18 +159,32 @@ public class UserView extends javax.swing.JFrame {
         buttonMuatUlang.setText("Muat Ulang");
         buttonMuatUlang.addActionListener(this::buttonMuatUlangActionPerformed);
 
-        jTable2.setModel(new javax.swing.table.DefaultTableModel(
+        tableUser.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null}
+                {null, null, null},
+                {null, null, null},
+                {null, null, null},
+                {null, null, null}
             },
             new String [] {
-                "Title 1", "Title 2", "Title 3", "Title 4"
+                "Username", "Password", "Role"
             }
-        ));
-        jScrollPane2.setViewportView(jTable2);
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        jScrollPane2.setViewportView(tableUser);
+
+        jCheckBox1.setText("jCheckBox1");
+
+        checkBoxAkunAktif.setSelected(true);
+        checkBoxAkunAktif.setText("Akun Aktif");
+        checkBoxAkunAktif.addActionListener(this::checkBoxAkunAktifActionPerformed);
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
@@ -112,120 +195,165 @@ public class UserView extends javax.swing.JFrame {
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(labelFormUser)
                     .addGroup(layout.createSequentialGroup()
+                        .addGap(337, 337, 337)
+                        .addComponent(jCheckBox1, javax.swing.GroupLayout.PREFERRED_SIZE, 84, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(layout.createSequentialGroup()
                         .addComponent(buttonTambah)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addGap(18, 18, 18)
                         .addComponent(buttonUbah)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addGap(18, 18, 18)
                         .addComponent(buttonHapus)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addGap(18, 18, 18)
                         .addComponent(buttonReset)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addGap(18, 18, 18)
                         .addComponent(buttonMuatUlang))
                     .addGroup(layout.createSequentialGroup()
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(labelUsername)
                             .addComponent(labelPassword)
-                            .addComponent(jLabel1))
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addGroup(layout.createSequentialGroup()
-                                .addGap(22, 22, 22)
-                                .addComponent(textFieldUsername, javax.swing.GroupLayout.PREFERRED_SIZE, 272, javax.swing.GroupLayout.PREFERRED_SIZE))
-                            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                    .addComponent(jComboBox1, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 272, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                    .addComponent(passwordFieldPassword, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 272, javax.swing.GroupLayout.PREFERRED_SIZE))))))
-                .addContainerGap(84, Short.MAX_VALUE))
-            .addComponent(jScrollPane2, javax.swing.GroupLayout.Alignment.TRAILING)
+                            .addComponent(labelRole))
+                        .addGap(22, 22, 22)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                            .addComponent(textFieldUsername)
+                            .addComponent(passwordFieldPassword)
+                            .addComponent(comboBoxRole, 0, 289, Short.MAX_VALUE))
+                        .addGap(18, 18, 18)
+                        .addComponent(checkBoxAkunAktif, javax.swing.GroupLayout.PREFERRED_SIZE, 84, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addContainerGap(59, Short.MAX_VALUE))
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(jScrollPane2)
+                .addContainerGap())
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
                 .addGap(15, 15, 15)
                 .addComponent(labelFormUser)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(labelUsername, javax.swing.GroupLayout.PREFERRED_SIZE, 16, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(textFieldUsername, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(passwordFieldPassword, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(labelPassword))
-                .addGap(9, 9, 9)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel1)
-                    .addComponent(jComboBox1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(18, 18, 18)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(buttonTambah)
-                    .addComponent(buttonUbah)
-                    .addComponent(buttonHapus)
-                    .addComponent(buttonReset)
-                    .addComponent(buttonMuatUlang))
-                .addGap(27, 27, 27)
-                .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 191, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(layout.createSequentialGroup()
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(labelUsername, javax.swing.GroupLayout.PREFERRED_SIZE, 16, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(textFieldUsername, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(passwordFieldPassword, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(labelPassword))
+                        .addGap(9, 9, 9)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(labelRole)
+                            .addComponent(comboBoxRole, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(checkBoxAkunAktif))
+                        .addGap(18, 18, 18)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(buttonTambah)
+                            .addComponent(buttonUbah)
+                            .addComponent(buttonHapus)
+                            .addComponent(buttonReset)
+                            .addComponent(buttonMuatUlang))
+                        .addGap(18, 18, 18)
+                        .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(jCheckBox1)
+                        .addGap(18, 18, 18))))
         );
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
     private void textFieldUsernameActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_textFieldUsernameActionPerformed
-        // TODO add your handling code here:
+        passwordFieldPassword.requestFocus();
     }//GEN-LAST:event_textFieldUsernameActionPerformed
 
     private void passwordFieldPasswordActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_passwordFieldPasswordActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_passwordFieldPasswordActionPerformed
 
-    private void jComboBox1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jComboBox1ActionPerformed
+    private void comboBoxRoleActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_comboBoxRoleActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_jComboBox1ActionPerformed
+    }//GEN-LAST:event_comboBoxRoleActionPerformed
 
     private void buttonTambahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_buttonTambahActionPerformed
-        // TODO add your handling code here:
+        try {
+            String role = (String) comboBoxRole.getSelectedItem();
+            if (role == null) {
+                throw new IllegalArgumentException("Pilih role");
+            }
+            userViewModel.tambah(textFieldUsername.getText(),
+                    new String(passwordFieldPassword.getPassword()),
+                    role, checkBoxAkunAktif.isSelected());
+            JOptionPane.showMessageDialog(this, "User berhasil ditambahkan");
+            bersihkanForm();
+            muatData();
+        } catch (IllegalArgumentException e) {
+            tampilkanPeringatan(e.getMessage());
+        } catch (SQLException e) {
+            tampilkanErrorDatabase(e);
+        }
     }//GEN-LAST:event_buttonTambahActionPerformed
 
     private void buttonUbahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_buttonUbahActionPerformed
-        // TODO add your handling code here:
+        if (userDipilih == null) {
+            tampilkanPeringatan("Pilih user di tabel dulu");
+            return;
+        }
+        try {
+            userViewModel.ubah(userDipilih, textFieldUsername.getText(),
+                    checkBoxAkunAktif.isSelected(),
+                    new String(passwordFieldPassword.getPassword()),
+                    idUserLogin);
+            JOptionPane.showMessageDialog(this, "User berhasil diubah");
+            bersihkanForm();
+            muatData();
+        } catch (IllegalArgumentException e) {
+            tampilkanPeringatan(e.getMessage());
+        } catch (SQLException e) {
+            tampilkanErrorDatabase(e);
+        }
     }//GEN-LAST:event_buttonUbahActionPerformed
 
     private void buttonHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_buttonHapusActionPerformed
-        // TODO add your handling code here:
+        if (userDipilih == null) {
+            tampilkanPeringatan("Pilih user di tabel dulu");
+            return;
+        }
+        int jawaban = JOptionPane.showConfirmDialog(this,
+                "Hapus user \"" + userDipilih.getUsername() + "\"?",
+                "Konfirmasi", JOptionPane.YES_NO_OPTION);
+        if (jawaban != JOptionPane.YES_OPTION) {
+            return;
+        }
+        try {
+            userViewModel.hapus(userDipilih.getIdUser(), idUserLogin);
+            JOptionPane.showMessageDialog(this, "User berhasil dihapus");
+            bersihkanForm();
+            muatData();
+        } catch (IllegalArgumentException e) {
+            tampilkanPeringatan(e.getMessage());
+        } catch (SQLException e) {
+            tampilkanErrorDatabase(e);
+        }
     }//GEN-LAST:event_buttonHapusActionPerformed
 
     private void buttonResetActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_buttonResetActionPerformed
-        // TODO add your handling code here:
+        bersihkanForm();
     }//GEN-LAST:event_buttonResetActionPerformed
 
     private void buttonMuatUlangActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_buttonMuatUlangActionPerformed
-        // TODO add your handling code here:
+        bersihkanForm();
+        muatData();
     }//GEN-LAST:event_buttonMuatUlangActionPerformed
+
+    private void checkBoxAkunAktifActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_checkBoxAkunAktifActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_checkBoxAkunAktifActionPerformed
 
     /**
      * @param args the command line arguments
      */
-    public static void main(String args[]) {
-        /* Set the Nimbus look and feel */
-        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
-        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
-         */
-        try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
-        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
-            logger.log(java.util.logging.Level.SEVERE, null, ex);
-        }
-        //</editor-fold>
-
-        /* Create and display the form */
-        java.awt.EventQueue.invokeLater(() -> new UserView().setVisible(true));
-    }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton buttonHapus;
@@ -233,16 +361,16 @@ public class UserView extends javax.swing.JFrame {
     private javax.swing.JButton buttonReset;
     private javax.swing.JButton buttonTambah;
     private javax.swing.JButton buttonUbah;
-    private javax.swing.JComboBox<String> jComboBox1;
-    private javax.swing.JLabel jLabel1;
-    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JCheckBox checkBoxAkunAktif;
+    private javax.swing.JComboBox<String> comboBoxRole;
+    private javax.swing.JCheckBox jCheckBox1;
     private javax.swing.JScrollPane jScrollPane2;
-    private javax.swing.JTable jTable1;
-    private javax.swing.JTable jTable2;
     private javax.swing.JLabel labelFormUser;
     private javax.swing.JLabel labelPassword;
+    private javax.swing.JLabel labelRole;
     private javax.swing.JLabel labelUsername;
     private javax.swing.JPasswordField passwordFieldPassword;
+    private javax.swing.JTable tableUser;
     private javax.swing.JTextField textFieldUsername;
     // End of variables declaration//GEN-END:variables
 }

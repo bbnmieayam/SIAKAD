@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package viewmodel;
 
 import dao.UserDAO;
@@ -9,15 +5,11 @@ import java.sql.SQLException;
 import java.sql.SQLIntegrityConstraintViolationException;
 import java.util.List;
 import model.Admin;
-import model.Dosen;
 import model.Mahasiswa;
 import model.User;
-/**
- *
- * @author robbe
- */
+
 public class UserViewModel {
-     private final UserDAO userDAO = new UserDAO();
+    private final UserDAO userDAO = new UserDAO();
 
     public List<User> getAll() throws SQLException {
         return userDAO.getAll();
@@ -86,7 +78,6 @@ public class UserViewModel {
     private User buat(int id, String username, String role) {
         return switch (role) {
             case "ADMIN" -> new Admin(id, username);
-            case "DOSEN" -> new Dosen(id, username);
             case "MAHASISWA" -> new Mahasiswa(id, username);
             default -> throw new IllegalArgumentException("Pilih role");
         };

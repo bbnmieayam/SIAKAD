@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package dao;
 
 import config.DatabaseConnection;
@@ -13,16 +9,13 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 import model.Admin;
-import model.Dosen;
 import model.Mahasiswa;
 import model.User;
 import util.PasswordUtil;
-/**
- *
- * @author robbe
- */
+
 public class UserDAO {
-     public User login(String username, String password) throws SQLException {
+
+    public User login(String username, String password) throws SQLException {
         String sql = "SELECT id_user, username, role, aktif FROM users "
                    + "WHERE username = ? AND password_hash = ? AND aktif = TRUE";
         try (Connection conn = DatabaseConnection.getConnection();
@@ -112,7 +105,6 @@ public class UserDAO {
         String username = rs.getString("username");
         User user = switch (rs.getString("role")) {
             case "ADMIN" -> new Admin(id, username);
-            case "DOSEN" -> new Dosen(id, username);
             case "MAHASISWA" -> new Mahasiswa(id, username);
             default -> throw new SQLException("Role tidak dikenal");
         };
@@ -120,4 +112,3 @@ public class UserDAO {
         return user;
     }
 }
-

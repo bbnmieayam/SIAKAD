@@ -12,45 +12,34 @@ import javax.swing.JOptionPane;
 import javax.swing.SwingConstants;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
-import model.Dosen;
 import model.Jadwal;
 import model.Nilai;
-import viewmodel.DosenViewModel;
+import model.Periode;
 import viewmodel.NilaiViewModel;
 
 /**
  *
  * @author marwi
  */
-public class NilaiDosenView extends javax.swing.JFrame {
-    
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(NilaiDosenView.class.getName());
+public class NilaiAdminView extends javax.swing.JFrame {
+
+    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(NilaiAdminView.class.getName());
 
     private final NilaiViewModel nilaiViewModel = new NilaiViewModel();
-    private final DosenViewModel dosenViewModel = new DosenViewModel();
-    private int idUser = 0;
-    private List<Jadwal> daftarJadwal = new ArrayList<>();   // urutannya sama dengan isi ComboBox
-    private List<Nilai> daftarNilai = new ArrayList<>();     // urutannya sama dengan baris tabel
-    private boolean sedangMengisiCombo = false;              // supaya ComboBox tidak memuat tabel saat sedang diisi
+    private List<Periode> daftarPeriode = new ArrayList<>();
+    private List<Jadwal> daftarJadwal = new ArrayList<>();
+    private List<Nilai> daftarNilai = new ArrayList<>();
+    private boolean sedangMengisiCombo = false;
 
-    /**
-     * Creates new form NilaiDosenView
-     */
-    public NilaiDosenView() {
+    public NilaiAdminView() {
         initComponents();
         siapkanForm();
+        muatPeriode();
     }
 
-    // dipakai dari menu dosen: new NilaiDosenView(user.getIdUser())
-    public NilaiDosenView(int idUser) {
-        this();
-        this.idUser = idUser;
-        muatJadwal();
-    }
-
-    // menyiapkan form: tutup form tidak mematikan aplikasi, tabel tidak bisa diedit, klik baris mengisi form
     private void siapkanForm() {
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        setLocationRelativeTo(null);
 
         DefaultTableModel model = new DefaultTableModel(
                 new String[]{"NIM", "Nama", "Tugas", "UTS", "UAS", "Akhir", "Huruf"}, 0) {
@@ -61,8 +50,8 @@ public class NilaiDosenView extends javax.swing.JFrame {
         };
         tableInputNilai.setModel(model);
         tableInputNilai.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
-        tableInputNilai.getColumnModel().getColumn(0).setPreferredWidth(110);   // NIM
-        tableInputNilai.getColumnModel().getColumn(1).setPreferredWidth(170);   // Nama
+        tableInputNilai.getColumnModel().getColumn(0).setPreferredWidth(110);
+        tableInputNilai.getColumnModel().getColumn(1).setPreferredWidth(170);
 
         DefaultTableCellRenderer tengah = new DefaultTableCellRenderer();
         tengah.setHorizontalAlignment(SwingConstants.CENTER);
@@ -70,59 +59,113 @@ public class NilaiDosenView extends javax.swing.JFrame {
             tableInputNilai.getColumnModel().getColumn(i).setCellRenderer(tengah);
         }
 
-        // klik baris tabel -> nilai mahasiswa itu muncul di kolom Tugas, UTS, UAS
+        // Klik baris tabel -> isi form dengan aman menggunakan convertRowIndexToModel
         tableInputNilai.getSelectionModel().addListSelectionListener(e -> {
             if (e.getValueIsAdjusting()) {
                 return;
             }
-            int baris = tableInputNilai.getSelectedRow();
-            if (baris >= 0 && baris < daftarNilai.size()) {
-                isiFormDariBaris(baris);
+            int viewRow = tableInputNilai.getSelectedRow();
+            if (viewRow >= 0) {
+                int modelRow = tableInputNilai.convertRowIndexToModel(viewRow);
+                if (modelRow >= 0 && modelRow < daftarNilai.size()) {
+                    isiFormDariBaris(modelRow);
+                }
             }
+        });
+
+        // Ganti periode -> muat ulang jadwal kelas
+        comboBoxPeriode.addActionListener(e -> {
+            if (sedangMengisiCombo) {
+                return;
+            }
+            kosongkanForm();
+            labelStatus.setText("");
+            muatJadwal();
         });
 
         jLabel2.setText("Akhir = 30% Tugas + 30% UTS + 40% UAS");
         kosongkanForm();
         labelStatus.setText("");
+        labelRingkasan.setText("-");
     }
 
-    // mengambil jadwal yang diajar dosen yang login lalu mengisi ComboBox
-    private void muatJadwal() {
+    private void muatPeriode() {
         try {
-            Dosen dosen = dosenViewModel.getByIdUser(idUser);
-            if (dosen == null) {
-                JOptionPane.showMessageDialog(this, "Data dosen untuk akun ini belum ada", "Validasi", JOptionPane.WARNING_MESSAGE);
-                return;
+            daftarPeriode = nilaiViewModel.getPeriodeList();
+            if (daftarPeriode == null) {
+                daftarPeriode = new ArrayList<>();
             }
 
-            daftarJadwal = nilaiViewModel.getJadwalDosen(dosen.getIdDosen());
-
+            int indeksAktif = 0;
             sedangMengisiCombo = true;
             try {
-                comboBoxJadwalKelas.removeAllItems();
-                for (Jadwal jadwal : daftarJadwal) {
-                    comboBoxJadwalKelas.addItem(nilaiViewModel.labelJadwal(jadwal));
+                comboBoxPeriode.removeAllItems();
+                for (int i = 0; i < daftarPeriode.size(); i++) {
+                    Periode periode = daftarPeriode.get(i);
+                    comboBoxPeriode.addItem(nilaiViewModel.labelPeriode(periode));
+                    if (periode.isAktif()) {
+                        indeksAktif = i;
+                    }
+                }
+                if (!daftarPeriode.isEmpty()) {
+                    comboBoxPeriode.setSelectedIndex(indeksAktif);
                 }
             } finally {
                 sedangMengisiCombo = false;
             }
 
-            if (daftarJadwal.isEmpty()) {
+            if (daftarPeriode.isEmpty()) {
                 labelStatus.setForeground(Color.RED);
-                labelStatus.setText("Belum ada jadwal untuk dosen ini.");
+                labelStatus.setText("Belum ada periode kuliah.");
             } else {
-                muatNilai();
+                muatJadwal();
             }
         } catch (SQLException e) {
             tampilkanError(e);
         }
     }
 
-    // mengisi tabel dengan mahasiswa pada jadwal yang dipilih di ComboBox
+    private void muatJadwal() {
+        daftarJadwal = new ArrayList<>();
+        labelStatus.setText("");
+
+        int indeks = comboBoxPeriode.getSelectedIndex();
+        if (indeks >= 0 && indeks < daftarPeriode.size()) {
+            try {
+                List<Jadwal> hasil = nilaiViewModel.getJadwalByPeriode(daftarPeriode.get(indeks).getIdPeriode());
+                if (hasil != null) {
+                    daftarJadwal = hasil;
+                }
+            } catch (SQLException e) {
+                tampilkanError(e);
+            }
+        }
+
+        sedangMengisiCombo = true;
+        try {
+            comboBoxJadwalKelas.removeAllItems();
+            for (Jadwal jadwal : daftarJadwal) {
+                comboBoxJadwalKelas.addItem(nilaiViewModel.labelJadwalAdmin(jadwal));
+            }
+            if (!daftarJadwal.isEmpty()) {
+                comboBoxJadwalKelas.setSelectedIndex(0);
+            }
+        } finally {
+            sedangMengisiCombo = false;
+        }
+
+        if (daftarJadwal.isEmpty()) {
+            labelStatus.setForeground(Color.RED);
+            labelStatus.setText("Belum ada jadwal pada periode ini.");
+        }
+        muatNilai();
+    }
+
     private void muatNilai() {
         DefaultTableModel model = (DefaultTableModel) tableInputNilai.getModel();
         model.setRowCount(0);
         daftarNilai = new ArrayList<>();
+        labelRingkasan.setText("-");
 
         int indeks = comboBoxJadwalKelas.getSelectedIndex();
         if (indeks < 0 || indeks >= daftarJadwal.size()) {
@@ -130,18 +173,25 @@ public class NilaiDosenView extends javax.swing.JFrame {
         }
 
         try {
-            daftarNilai = nilaiViewModel.getNilaiByJadwal(daftarJadwal.get(indeks).getIdJadwal());
-            for (Nilai nilai : daftarNilai) {
-                model.addRow(nilaiViewModel.barisDosen(nilai));
+            List<Nilai> hasil = nilaiViewModel.getNilaiByJadwal(daftarJadwal.get(indeks).getIdJadwal());
+            if (hasil != null) {
+                daftarNilai = hasil;
             }
+            for (Nilai nilai : daftarNilai) {
+                model.addRow(nilaiViewModel.barisAdmin(nilai));
+            }
+            labelRingkasan.setText(nilaiViewModel.ringkasan(daftarNilai));
         } catch (SQLException e) {
             tampilkanError(e);
         }
     }
 
     private void isiFormDariBaris(int baris) {
+        if (baris < 0 || baris >= daftarNilai.size()) {
+            return;
+        }
         Nilai nilai = daftarNilai.get(baris);
-        labelMahasiswaTerpilih.setText(nilai.getNamaMahasiswa());
+        labelMahasiswaTerpilih.setText(nilai.getNamaMahasiswa() != null ? nilai.getNamaMahasiswa() : "-");
         textFieldTugas.setText(nilaiViewModel.formatIsian(nilai.getNilaiTugas()));
         textFieldUts.setText(nilaiViewModel.formatIsian(nilai.getNilaiUts()));
         textFieldUas.setText(nilaiViewModel.formatIsian(nilai.getNilaiUas()));
@@ -420,7 +470,7 @@ public class NilaiDosenView extends javax.swing.JFrame {
         //</editor-fold>
 
         /* Create and display the form */
-        java.awt.EventQueue.invokeLater(() -> new NilaiDosenView().setVisible(true));
+        java.awt.EventQueue.invokeLater(() -> new NilaiAdminView().setVisible(true));
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
