@@ -1,97 +1,109 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package dao;
 
 import config.DatabaseConnection;
+import model.Dosen;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Types;
 import java.util.ArrayList;
 import java.util.List;
-import model.Dosen;
-/**
- *
- * @author robbe
- */
+
 public class DosenDAO {
-    public List<Dosen> getAll() throws SQLException {
-        String sql = "SELECT * FROM dosen ORDER BY nama";
-        List<Dosen> list = new ArrayList<>();
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) {
-                list.add(map(rs));
+
+    public List<Dosen> findAll() throws SQLException {
+        String sql =
+            "SELECT d.id_dosen, d.id_user, d.id_prodi, d.nidn, "
+            + "d.nama, d.email, p.nama_prodi "
+            + "FROM dosen d "
+            + "JOIN prodi p ON d.id_prodi = p.id_prodi "
+            + "ORDER BY d.nama";
+
+        List<Dosen> daftar = new ArrayList<>();
+
+        try (
+            Connection connection = DatabaseConnection.getConnection();
+            PreparedStatement preparedStatement = connection.prepareStatement(sql);
+            ResultSet resultSet = preparedStatement.executeQuery()
+        ) {
+            while (resultSet.next()) {
+                Dosen dosen = new Dosen(
+                    resultSet.getInt("id_dosen"),
+                    resultSet.getInt("id_prodi"),
+                    resultSet.getString("nidn"),
+                    resultSet.getString("nama"),
+                    resultSet.getString("email")
+                );
+                dosen.setNamaProdi(resultSet.getString("nama_prodi"));
+
+                int idUser = resultSet.getInt("id_user");
+                if (!resultSet.wasNull()) {
+                    dosen.setIdUser(idUser);
+                }
+
+                daftar.add(dosen);
             }
         }
-        return list;
+
+        return daftar;
     }
 
-    // untuk mencari data milik user yang sedang login
-    public Dosen getByIdUser(int idUser) throws SQLException {
-        String sql = "SELECT * FROM dosen WHERE id_user = ?";
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setInt(1, idUser);
-            try (ResultSet rs = ps.executeQuery()) {
-                return rs.next() ? map(rs) : null;
-            }
+    // Kolom id_user tidak diisi (NULL): dosen tidak wajib punya akun.
+    public int insert(Dosen dosen) throws SQLException {
+        String sql =
+            "INSERT INTO dosen (id_prodi, nidn, nama, email) "
+            + "VALUES (?, ?, ?, ?)";
+
+        try (
+            Connection connection = DatabaseConnection.getConnection();
+            PreparedStatement preparedStatement = connection.prepareStatement(sql)
+        ) {
+            preparedStatement.setInt(1, dosen.getIdProdi());
+            preparedStatement.setString(2, dosen.getNidn());
+            preparedStatement.setString(3, dosen.getNama());
+            preparedStatement.setString(4, dosen.getEmail());
+
+            return preparedStatement.executeUpdate();
         }
     }
 
-    public void insert(Dosen dosen) throws SQLException {
-        String sql = "INSERT INTO dosen (id_user, id_prodi, nidn, nama, email) "
-                   + "VALUES (?, ?, ?, ?, ?)";
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            isiParameter(ps, dosen);
-            ps.executeUpdate();
+    // Kolom id_user sengaja tidak ikut diubah, supaya akun yang sudah
+    // terhubung (jika ada) tidak terhapus.
+    public int update(
+        int idDosen,
+        int idProdi,
+        String nidn,
+        String nama,
+        String email) throws SQLException {
+        String sql =
+            "UPDATE dosen "
+            + "SET id_prodi = ?, nidn = ?, nama = ?, email = ? "
+            + "WHERE id_dosen = ?";
+
+        try (
+            Connection connection = DatabaseConnection.getConnection();
+            PreparedStatement preparedStatement = connection.prepareStatement(sql)
+        ) {
+            preparedStatement.setInt(1, idProdi);
+            preparedStatement.setString(2, nidn);
+            preparedStatement.setString(3, nama);
+            preparedStatement.setString(4, email);
+            preparedStatement.setInt(5, idDosen);
+
+            return preparedStatement.executeUpdate();
         }
     }
 
-    public void update(Dosen dosen) throws SQLException {
-        String sql = "UPDATE dosen SET id_user = ?, id_prodi = ?, nidn = ?, "
-                   + "nama = ?, email = ? WHERE id_dosen = ?";
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            isiParameter(ps, dosen);
-            ps.setInt(6, dosen.getIdDosen());
-            ps.executeUpdate();
-        }
-    }
-
-    public void delete(int idDosen) throws SQLException {
+    public int delete(int idDosen) throws SQLException {
         String sql = "DELETE FROM dosen WHERE id_dosen = ?";
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setInt(1, idDosen);
-            ps.executeUpdate();
-        }
-    }
 
-    private void isiParameter(PreparedStatement ps, Dosen dosen) throws SQLException {
-        if (dosen.getIdUser() == 0) {
-            ps.setNull(1, Types.INTEGER); // belum punya akun
-        } else {
-            ps.setInt(1, dosen.getIdUser());
-        }
-        ps.setInt(2, dosen.getIdProdi());
-        ps.setString(3, dosen.getNidn());
-        ps.setString(4, dosen.getNama());
-        ps.setString(5, dosen.getEmail());
-    }
+        try (
+            Connection connection = DatabaseConnection.getConnection();
+            PreparedStatement preparedStatement = connection.prepareStatement(sql)
+        ) {
+            preparedStatement.setInt(1, idDosen);
 
-    private Dosen map(ResultSet rs) throws SQLException {
-        return new Dosen(
-                rs.getInt("id_dosen"),
-                rs.getInt("id_user"),
-                rs.getInt("id_prodi"),
-                rs.getString("nidn"),
-                rs.getString("nama"),
-                rs.getString("email"));
+            return preparedStatement.executeUpdate();
+        }
     }
 }

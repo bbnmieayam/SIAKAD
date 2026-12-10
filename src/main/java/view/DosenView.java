@@ -4,12 +4,25 @@
  */
 package view;
 
+import dao.DosenDAO;
+import dao.ProdiDAO;
+import model.Dosen;
+import model.Prodi;
+import viewmodel.DosenViewModel;
+
+import java.sql.SQLException;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
+
 /**
  *
  * @author robbe
  */
 public class DosenView extends javax.swing.JFrame {
-    
+
+    private final DosenViewModel viewModel
+            = new DosenViewModel(new DosenDAO(), new ProdiDAO());
+
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(DosenView.class.getName());
 
     /**
@@ -17,6 +30,82 @@ public class DosenView extends javax.swing.JFrame {
      */
     public DosenView() {
         initComponents();
+
+        viewModel.addPropertyChangeListener(evt -> {
+            if ("dosenList".equals(evt.getPropertyName())) {
+                isiTabel();
+            }
+        });
+
+        // Klik baris tabel: form terisi dari baris itu
+        tblDosen.getSelectionModel().addListSelectionListener(e -> {
+            int row = tblDosen.getSelectedRow();
+            if (e.getValueIsAdjusting() || row < 0) {
+                return;
+            }
+            Dosen d = viewModel.getDosenList().get(row);
+            for (int i = 0; i < cbProdi.getItemCount(); i++) {
+                if (cbProdi.getItemAt(i).getIdProdi() == d.getIdProdi()) {
+                    cbProdi.setSelectedIndex(i);
+                    break;
+                }
+            }
+            txtNidn.setText(d.getNidn());
+            txtNama.setText(d.getNama());
+            txtEmail.setText(d.getEmail() == null ? "" : d.getEmail());
+        });
+
+        muatData();
+    }
+
+    private void muatData() {
+        try {
+            cbProdi.removeAllItems();
+            for (Prodi p : viewModel.getProdiList()) {
+                cbProdi.addItem(p);
+            }
+            viewModel.loadDosen();
+        } catch (SQLException e) {
+            tampilkanError(e);
+        }
+    }
+
+    private void isiTabel() {
+        DefaultTableModel model = (DefaultTableModel) tblDosen.getModel();
+        model.setRowCount(0);
+        for (Dosen d : viewModel.getDosenList()) {
+            model.addRow(new Object[]{
+                d.getNidn(),
+                d.getNama(),
+                d.getEmail() == null ? "" : d.getEmail(),
+                d.getNamaProdi()
+            });
+        }
+    }
+
+    private void tampilkanError(SQLException e) {
+        String pesan;
+        switch (e.getErrorCode()) {
+            case 1062 ->
+                pesan = "NIDN sudah terdaftar.";
+            case 1451 ->
+                pesan = "Dosen tidak bisa dihapus karena masih dipakai data lain (mis. jadwal).";
+            case 1452 ->
+                pesan = "Program studi yang dipilih tidak valid.";
+            default ->
+                pesan = "Kesalahan database: " + e.getMessage();
+        }
+        JOptionPane.showMessageDialog(this, pesan, "Error", JOptionPane.ERROR_MESSAGE);
+    }
+
+    private void kosongkanForm() {
+        tblDosen.clearSelection();
+        if (cbProdi.getItemCount() > 0) {
+            cbProdi.setSelectedIndex(0);
+        }
+        txtNidn.setText("");
+        txtNama.setText("");
+        txtEmail.setText("");
     }
 
     /**
@@ -28,21 +117,236 @@ public class DosenView extends javax.swing.JFrame {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        jLabel1 = new javax.swing.JLabel();
+        jLabel2 = new javax.swing.JLabel();
+        jLabel3 = new javax.swing.JLabel();
+        jLabel4 = new javax.swing.JLabel();
+        cbProdi = new javax.swing.JComboBox<>();
+        txtNidn = new javax.swing.JTextField();
+        txtNama = new javax.swing.JTextField();
+        txtEmail = new javax.swing.JTextField();
+        btnTambah = new javax.swing.JButton();
+        btnUbah = new javax.swing.JButton();
+        btnHapus = new javax.swing.JButton();
+        btnReset = new javax.swing.JButton();
+        btnMuat = new javax.swing.JButton();
+        jLabel5 = new javax.swing.JLabel();
+        btnKembali = new javax.swing.JButton();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        tblDosen = new javax.swing.JTable();
+
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+
+        jLabel1.setText("Program Studi");
+
+        jLabel2.setText("NIDN");
+
+        jLabel3.setText("Nama Dosen");
+
+        jLabel4.setText("Email");
+
+        txtNidn.addActionListener(this::txtNidnActionPerformed);
+
+        btnTambah.setText("Tambah");
+        btnTambah.addActionListener(this::btnTambahActionPerformed);
+
+        btnUbah.setText("Ubah");
+        btnUbah.addActionListener(this::btnUbahActionPerformed);
+
+        btnHapus.setText("Hapus");
+        btnHapus.addActionListener(this::btnHapusActionPerformed);
+
+        btnReset.setText("Reset");
+        btnReset.addActionListener(this::btnResetActionPerformed);
+
+        btnMuat.setText("Muat Ulang");
+        btnMuat.addActionListener(this::btnMuatActionPerformed);
+
+        jLabel5.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        jLabel5.setText("KELOLA DOSEN");
+
+        btnKembali.setText("Kembali");
+        btnKembali.addActionListener(this::btnKembaliActionPerformed);
+
+        tblDosen.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null}
+            },
+            new String [] {
+                "NIDN", "Nama Dosen", "Email", "Program Studi"
+            }
+        ) {
+            Class[] types = new Class [] {
+                java.lang.String.class, java.lang.String.class, java.lang.String.class, java.lang.String.class
+            };
+            boolean[] canEdit = new boolean [] {
+                false, false, true, true
+            };
+
+            public Class getColumnClass(int columnIndex) {
+                return types [columnIndex];
+            }
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        tblDosen.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        jScrollPane1.setViewportView(tblDosen);
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 400, Short.MAX_VALUE)
+            .addGroup(layout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(layout.createSequentialGroup()
+                        .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 486, Short.MAX_VALUE)
+                        .addContainerGap())
+                    .addGroup(layout.createSequentialGroup()
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(layout.createSequentialGroup()
+                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(jLabel1)
+                                    .addComponent(jLabel2)
+                                    .addComponent(jLabel3)
+                                    .addComponent(jLabel4))
+                                .addGap(18, 18, 18)
+                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                    .addComponent(cbProdi, 0, 235, Short.MAX_VALUE)
+                                    .addComponent(txtNidn, javax.swing.GroupLayout.PREFERRED_SIZE, 125, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addComponent(txtNama)
+                                    .addComponent(txtEmail)))
+                            .addGroup(layout.createSequentialGroup()
+                                .addComponent(btnTambah)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(btnUbah)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(btnHapus)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(btnReset)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(btnMuat)))
+                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                    .addGroup(layout.createSequentialGroup()
+                        .addComponent(jLabel5)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(btnKembali)
+                        .addGap(15, 15, 15))))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 300, Short.MAX_VALUE)
+            .addGroup(layout.createSequentialGroup()
+                .addGap(5, 5, 5)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel5)
+                    .addComponent(btnKembali))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel1)
+                    .addComponent(cbProdi, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel2)
+                    .addComponent(txtNidn, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(11, 11, 11)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel3)
+                    .addComponent(txtNama, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jLabel4)
+                    .addComponent(txtEmail, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(21, 21, 21)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(btnTambah)
+                    .addComponent(btnUbah)
+                    .addComponent(btnHapus)
+                    .addComponent(btnReset)
+                    .addComponent(btnMuat))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 315, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
+
+    private void txtNidnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtNidnActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_txtNidnActionPerformed
+
+    private void btnKembaliActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnKembaliActionPerformed
+        dispose();
+    }//GEN-LAST:event_btnKembaliActionPerformed
+
+    private void btnTambahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTambahActionPerformed
+        try {
+            viewModel.addDosen(
+                    (Prodi) cbProdi.getSelectedItem(),
+                    txtNidn.getText(),
+                    txtNama.getText(),
+                    txtEmail.getText());
+            kosongkanForm();
+        } catch (IllegalArgumentException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage(), "Validasi", JOptionPane.WARNING_MESSAGE);
+        } catch (SQLException e) {
+            tampilkanError(e);
+        }
+    }//GEN-LAST:event_btnTambahActionPerformed
+
+    private void btnUbahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUbahActionPerformed
+        int row = tblDosen.getSelectedRow();
+        if (row < 0) {
+            JOptionPane.showMessageDialog(this, "Pilih data di tabel terlebih dahulu.");
+            return;
+        }
+        Dosen terpilih = viewModel.getDosenList().get(row);
+        try {
+            viewModel.updateDosen(
+                    terpilih.getIdDosen(),
+                    (Prodi) cbProdi.getSelectedItem(),
+                    txtNidn.getText(),
+                    txtNama.getText(),
+                    txtEmail.getText());
+        } catch (IllegalArgumentException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage(), "Validasi", JOptionPane.WARNING_MESSAGE);
+        } catch (SQLException e) {
+            tampilkanError(e);
+        }
+    }//GEN-LAST:event_btnUbahActionPerformed
+
+    private void btnHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHapusActionPerformed
+        int row = tblDosen.getSelectedRow();
+        if (row < 0) {
+            JOptionPane.showMessageDialog(this, "Pilih data di tabel terlebih dahulu.");
+            return;
+        }
+        if (JOptionPane.showConfirmDialog(this, "Hapus data yang dipilih?", "Konfirmasi",
+                JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) {
+            return;
+        }
+        try {
+            viewModel.deleteDosen(viewModel.getDosenList().get(row).getIdDosen());
+            kosongkanForm();
+        } catch (IllegalArgumentException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage(), "Validasi", JOptionPane.WARNING_MESSAGE);
+        } catch (SQLException e) {
+            tampilkanError(e);
+        }
+    }//GEN-LAST:event_btnHapusActionPerformed
+
+    private void btnResetActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnResetActionPerformed
+        kosongkanForm();
+    }//GEN-LAST:event_btnResetActionPerformed
+
+    private void btnMuatActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMuatActionPerformed
+        muatData();
+    }//GEN-LAST:event_btnMuatActionPerformed
 
     /**
      * @param args the command line arguments
@@ -70,5 +374,22 @@ public class DosenView extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnHapus;
+    private javax.swing.JButton btnKembali;
+    private javax.swing.JButton btnMuat;
+    private javax.swing.JButton btnReset;
+    private javax.swing.JButton btnTambah;
+    private javax.swing.JButton btnUbah;
+    private javax.swing.JComboBox<model.Prodi> cbProdi;
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel2;
+    private javax.swing.JLabel jLabel3;
+    private javax.swing.JLabel jLabel4;
+    private javax.swing.JLabel jLabel5;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JTable tblDosen;
+    private javax.swing.JTextField txtEmail;
+    private javax.swing.JTextField txtNama;
+    private javax.swing.JTextField txtNidn;
     // End of variables declaration//GEN-END:variables
 }

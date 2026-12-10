@@ -1,83 +1,174 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package viewmodel;
+
 import dao.DosenDAO;
-import dao.UserDAO;
-import java.sql.SQLException;
-import java.sql.SQLIntegrityConstraintViolationException;
-import java.util.List;
+import dao.ProdiDAO;
 import model.Dosen;
-import model.User;
-/**
- *
- * @author robbe
- */
+import model.Prodi;
+
+import java.beans.PropertyChangeListener;
+import java.beans.PropertyChangeSupport;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.regex.Pattern;
+
 public class DosenViewModel {
-     private final DosenDAO dosenDAO = new DosenDAO();
-    private final UserDAO userDAO = new UserDAO();
 
-    public List<Dosen> getAll() throws SQLException {
-        return dosenDAO.getAll();
+    private static final Pattern EMAIL =
+        Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
+
+    private final DosenDAO dosenDAO;
+    private final ProdiDAO prodiDAO;
+
+    // State daftar dosen
+    private List<Dosen> dosenList = new ArrayList<>();
+
+    private final PropertyChangeSupport changes =
+            new PropertyChangeSupport(this);
+
+    public DosenViewModel(
+            DosenDAO dosenDAO,
+            ProdiDAO prodiDAO) {
+
+        this.dosenDAO = dosenDAO;
+        this.prodiDAO = prodiDAO;
     }
 
-    public Dosen getByIdUser(int idUser) throws SQLException {
-        return dosenDAO.getByIdUser(idUser);
+    public List<Dosen> getDosenList() {
+        return new ArrayList<>(dosenList);
     }
 
-    public void tambah(int idUser, int idProdi, String nidn, String nama, String email) throws SQLException {
-        Dosen data = validasi(0, idUser, idProdi, nidn, nama, email);
-        try {
-            dosenDAO.insert(data);
-        } catch (SQLIntegrityConstraintViolationException e) {
-            throw new IllegalArgumentException("Gagal simpan: NIDN atau akun sudah dipakai, atau prodi tidak ada");
-        }
+    // Pilihan prodi untuk ComboBox
+    public List<Prodi> getProdiList() throws SQLException {
+        return prodiDAO.findAll();
     }
 
-    public void ubah(int idDosen, int idUser, int idProdi, String nidn, String nama, String email) throws SQLException {
-        Dosen data = validasi(idDosen, idUser, idProdi, nidn, nama, email);
-        try {
-            dosenDAO.update(data);
-        } catch (SQLIntegrityConstraintViolationException e) {
-            throw new IllegalArgumentException("Gagal simpan: NIDN atau akun sudah dipakai, atau prodi tidak ada");
-        }
+    public void addPropertyChangeListener(PropertyChangeListener listener) {
+        changes.addPropertyChangeListener(listener);
     }
 
-    public void hapus(int idDosen) throws SQLException {
-        try {
-            dosenDAO.delete(idDosen);
-        } catch (SQLIntegrityConstraintViolationException e) {
-            throw new IllegalArgumentException("Data masih dipakai, tidak bisa dihapus");
-        }
+    public void loadDosen() throws SQLException {
+        dosenList = dosenDAO.findAll();
+
+        changes.firePropertyChange(
+            "dosenList", null, getDosenList()
+        );
     }
 
-    private Dosen validasi(int idDosen, int idUser, int idProdi, String nidn, String nama, String email) throws SQLException {
-        if (idProdi <= 0) {
-            throw new IllegalArgumentException("Pilih program studi");
-        }
-        if (nidn == null || nidn.isBlank() || nidn.trim().length() > 20) {
-            throw new IllegalArgumentException("NIDN wajib diisi, maksimal 20 karakter");
-        }
-        if (nama == null || nama.isBlank() || nama.trim().length() > 100) {
-            throw new IllegalArgumentException("Nama wajib diisi, maksimal 100 karakter");
-        }
-        String surel = email == null ? "" : email.trim();
-        if (!surel.isEmpty() && (surel.length() > 100 || !surel.matches("[^@ ]+@[^@ ]+[.][^@ ]+"))) {
-            throw new IllegalArgumentException("Format email salah");
-        }
-        if (idUser != 0) {
-            cekRole(idUser);
-        }
-        return new Dosen(idDosen, idUser, idProdi, nidn.trim(), nama.trim(), surel.isEmpty() ? null : surel);
+    public void addDosen(
+            Prodi prodi,
+            String nidn,
+            String nama,
+            String email) throws SQLException {
+
+        validasi(prodi, nidn, nama, email);
+
+        Dosen dosen = new Dosen(
+            0,
+            prodi.getIdProdi(),
+            nidn.trim(),
+            nama.trim(),
+            emailAtauNull(email)
+        );
+
+        dosenDAO.insert(dosen);
+
+        loadDosen();
     }
 
-    private void cekRole(int idUser) throws SQLException {
-        for (User user : userDAO.getAll()) {
-            if (user.getIdUser() == idUser && user.getRole().equals("DOSEN")) {
-                return;
+    public void updateDosen(
+            int idDosen,
+            Prodi prodi,
+            String nidn,
+            String nama,
+            String email) throws SQLException {
+
+        validasi(prodi, nidn, nama, email);
+
+        int rows = dosenDAO.update(
+            idDosen,
+            prodi.getIdProdi(),
+            nidn.trim(),
+            nama.trim(),
+            emailAtauNull(email)
+        );
+
+        if (rows == 0) {
+            throw new IllegalArgumentException(
+                "Dosen tidak ditemukan."
+            );
+        }
+
+        loadDosen();
+    }
+
+    public void deleteDosen(int idDosen)
+            throws SQLException {
+        int rows = dosenDAO.delete(idDosen);
+
+        if (rows == 0) {
+            throw new IllegalArgumentException(
+                "Dosen tidak ditemukan."
+            );
+        }
+
+        loadDosen();
+    }
+
+    // Email kosong disimpan sebagai NULL di database.
+    private String emailAtauNull(String email) {
+        if (email == null || email.trim().isEmpty()) {
+            return null;
+        }
+
+        return email.trim();
+    }
+
+    private void validasi(
+            Prodi prodi,
+            String nidn,
+            String nama,
+            String email) {
+
+        if (prodi == null) {
+            throw new IllegalArgumentException(
+                "Pilih program studi terlebih dahulu."
+            );
+        }
+
+        if (nidn == null || nidn.trim().isEmpty()
+                || nama == null || nama.trim().isEmpty()) {
+            throw new IllegalArgumentException(
+                "NIDN dan Nama Dosen wajib diisi."
+            );
+        }
+
+        if (nidn.trim().length() > 20) {
+            throw new IllegalArgumentException(
+                "NIDN maksimal 20 karakter."
+            );
+        }
+
+        if (nama.trim().length() > 100) {
+            throw new IllegalArgumentException(
+                "Nama Dosen maksimal 100 karakter."
+            );
+        }
+
+        String emailBersih = emailAtauNull(email);
+
+        if (emailBersih != null) {
+            if (emailBersih.length() > 100) {
+                throw new IllegalArgumentException(
+                    "Email maksimal 100 karakter."
+                );
+            }
+
+            if (!EMAIL.matcher(emailBersih).matches()) {
+                throw new IllegalArgumentException(
+                    "Format email tidak valid."
+                );
             }
         }
-        throw new IllegalArgumentException("Akun yang dipilih bukan akun dosen");
     }
 }
