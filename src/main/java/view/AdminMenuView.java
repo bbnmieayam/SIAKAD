@@ -258,7 +258,7 @@ public class AdminMenuView extends javax.swing.JFrame {
     }//GEN-LAST:event_buttonPeriodeKuliahActionPerformed
 
     private void buttonRuanganActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_buttonRuanganActionPerformed
-        JOptionPane.showMessageDialog(this, "Form Ruangan belum tersedia.");
+        bukaForm(new RuanganView());
     }//GEN-LAST:event_buttonRuanganActionPerformed
 
     private void buttonJadwalKuliahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_buttonJadwalKuliahActionPerformed
@@ -266,7 +266,7 @@ public class AdminMenuView extends javax.swing.JFrame {
     }//GEN-LAST:event_buttonJadwalKuliahActionPerformed
 
     private void buttonPenilaianActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_buttonPenilaianActionPerformed
-        bukaForm(new NilaiView());
+        bukaForm(new NilaiAdminView());
     }//GEN-LAST:event_buttonPenilaianActionPerformed
 
     private void buttonLogoutActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_buttonLogoutActionPerformed
@@ -283,7 +283,7 @@ public class AdminMenuView extends javax.swing.JFrame {
     }//GEN-LAST:event_buttonKstActionPerformed
 
     private void buttonTugasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_buttonTugasActionPerformed
-        bukaForm(new TugasView());
+        bukaForm(new TugasAdminView());
     }//GEN-LAST:event_buttonTugasActionPerformed
 
     // ===== method bantu (di luar kode hasil Form Editor) =====

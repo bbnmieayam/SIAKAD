@@ -120,24 +120,36 @@ public class KstAdminView extends javax.swing.JFrame {
     }
 
     private void loadComboPeriode() {
-        listPeriode.clear();
-        DefaultComboBoxModel<String> model = new DefaultComboBoxModel<>();
-        String sql = "SELECT id_periode, nama_periode FROM periode ORDER BY id_periode DESC";
+    listPeriode.clear();
+    DefaultComboBoxModel<String> model = new DefaultComboBoxModel<>();
+    String sql = "SELECT * FROM periode ORDER BY id_periode DESC";
 
-        try (Connection c = DatabaseConnection.getConnection();
-             PreparedStatement ps = c.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
+    try (Connection c = DatabaseConnection.getConnection();
+         PreparedStatement ps = c.prepareStatement(sql);
+         ResultSet rs = ps.executeQuery()) {
 
-            while (rs.next()) {
-                PeriodeItem p = new PeriodeItem(rs.getInt("id_periode"), rs.getString("nama_periode"));
-                listPeriode.add(p);
-                model.addElement(p.namaPeriode);
+        java.sql.ResultSetMetaData md = rs.getMetaData();
+        int jmlKolom = md.getColumnCount();
+
+        while (rs.next()) {
+            StringBuilder label = new StringBuilder();
+            for (int i = 1; i <= jmlKolom; i++) {
+                String kolom = md.getColumnLabel(i);
+                if (kolom.equalsIgnoreCase("id_periode")) continue;
+                String nilai = rs.getString(i);
+                if (nilai == null) continue;
+                if (label.length() > 0) label.append(" ");
+                label.append(nilai);
             }
-        } catch (SQLException e) {
-            tampilkanStatus("Gagal memuat Periode: " + e.getMessage(), true);
+            PeriodeItem p = new PeriodeItem(rs.getInt("id_periode"), label.toString());
+            listPeriode.add(p);
+            model.addElement(p.namaPeriode);
         }
-        jComboBox1.setModel(model);
+    } catch (SQLException e) {
+        tampilkanStatus("Gagal memuat Periode: " + e.getMessage(), true);
     }
+    jComboBox1.setModel(model);
+}
 
     private void loadComboMahasiswa() {
         listMahasiswa.clear();

@@ -1,0 +1,417 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
+ */
+package view;
+
+import dao.RuanganDAO;
+import java.sql.SQLException;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
+import model.Ruangan;
+import viewmodel.RuanganViewModel;
+
+/**
+ *
+ * @author robbe
+ */
+public class RuanganView extends javax.swing.JFrame {
+
+    private static final java.util.logging.Logger logger
+            = java.util.logging.Logger.getLogger(RuanganView.class.getName());
+
+    private final RuanganViewModel viewModel
+            = new RuanganViewModel(new RuanganDAO());
+
+    public RuanganView() {
+        initComponents();
+
+        // ganti teks "Fakultas" tanpa ubah design
+        jLabel4.setText("KELOLA RUANGAN");
+        jLabel1.setText("Kode Ruangan");
+        jLabel2.setText("Gedung");
+        tblFakultas.getColumnModel().getColumn(1).setHeaderValue("Gedung");
+        ((DefaultTableModel) tblFakultas.getModel()).setRowCount(0);
+
+        viewModel.addPropertyChangeListener(evt -> {
+            if ("ruanganList".equals(evt.getPropertyName())) {
+                isiTabel();
+            }
+        });
+
+        tblFakultas.getSelectionModel().addListSelectionListener(e -> {
+            int row = tblFakultas.getSelectedRow();
+            if (e.getValueIsAdjusting() || row < 0) {
+                return;
+            }
+            Ruangan r = viewModel.getRuanganList().get(row);
+            txtKode.setText(r.getKodeRuangan());
+            txtNama.setText(r.getGedung());
+            textFieldKapasitas.setText(String.valueOf(r.getKapasitas()));
+        });
+
+        muatData();
+    }
+
+    private void muatData() {
+        try {
+            viewModel.loadRuangan();
+        } catch (SQLException e) {
+            tampilkanError(e);
+        }
+    }
+
+    private void isiTabel() {
+        DefaultTableModel model = (DefaultTableModel) tblFakultas.getModel();
+        model.setRowCount(0);
+        for (Ruangan r : viewModel.getRuanganList()) {
+            model.addRow(new Object[]{r.getKodeRuangan(), r.getGedung(), r.getKapasitas()});
+        }
+    }
+
+    private void tambah() {
+        String kapasitas = JOptionPane.showInputDialog(this, "Kapasitas:");
+        if (kapasitas == null) {
+            return;
+        }
+        try {
+            viewModel.addRuangan(txtKode.getText(), txtNama.getText(), textFieldKapasitas.getText());
+            kosongkanForm();
+        } catch (IllegalArgumentException e) {
+            tampilkanPeringatan(e.getMessage());
+        } catch (SQLException e) {
+            tampilkanError(e);
+        }
+    }
+
+    private void ubah() {
+    int row = tblFakultas.getSelectedRow();
+    if (row < 0) {
+        tampilkanPeringatan("Pilih data di tabel terlebih dahulu.");
+        return;
+    }
+    Ruangan terpilih = viewModel.getRuanganList().get(row);
+    try {
+        viewModel.updateRuangan(terpilih.getIdRuangan(),
+                txtKode.getText(), txtNama.getText(), textFieldKapasitas.getText());
+        kosongkanForm();
+    } catch (IllegalArgumentException e) {
+        tampilkanPeringatan(e.getMessage());
+    } catch (SQLException e) {
+        tampilkanError(e);
+    }
+}
+
+    private void hapus() {
+        int row = tblFakultas.getSelectedRow();
+        if (row < 0) {
+            tampilkanPeringatan("Pilih data di tabel terlebih dahulu.");
+            return;
+        }
+        int jawab = JOptionPane.showConfirmDialog(this, "Hapus data yang dipilih?",
+                "Konfirmasi", JOptionPane.YES_NO_OPTION);
+        if (jawab != JOptionPane.YES_OPTION) {
+            return;
+        }
+        try {
+            viewModel.deleteRuangan(viewModel.getRuanganList().get(row).getIdRuangan());
+            kosongkanForm();
+        } catch (IllegalArgumentException e) {
+            tampilkanPeringatan(e.getMessage());
+        } catch (SQLException e) {
+            tampilkanError(e);
+        }
+    }
+
+    private void kosongkanForm() {
+        tblFakultas.clearSelection();
+        txtKode.setText("");
+        txtNama.setText("");
+        textFieldKapasitas.setText("");
+    }
+
+    private void tampilkanPeringatan(String pesan) {
+        JOptionPane.showMessageDialog(this, pesan, "Peringatan", JOptionPane.WARNING_MESSAGE);
+    }
+
+    private void tampilkanError(SQLException e) {
+        String pesan = switch (e.getErrorCode()) {
+            case 1062 -> "Kode ruangan sudah ada.";
+            case 1451 -> "Ruangan masih dipakai di jadwal.";
+            default -> "Kesalahan database: " + e.getMessage();
+        };
+        JOptionPane.showMessageDialog(this, pesan, "Error", JOptionPane.ERROR_MESSAGE);
+    }
+
+    /**
+     * This method is called from within the constructor to initialize the form.
+     * WARNING: Do NOT modify this code. The content of this method is always
+     * regenerated by the Form Editor.
+     */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+
+        jLabel1 = new javax.swing.JLabel();
+        jLabel2 = new javax.swing.JLabel();
+        txtKode = new javax.swing.JTextField();
+        txtNama = new javax.swing.JTextField();
+        btnTambah = new javax.swing.JButton();
+        btnUbah = new javax.swing.JButton();
+        btnHapus = new javax.swing.JButton();
+        btnReset = new javax.swing.JButton();
+        btnMuat = new javax.swing.JButton();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        tblFakultas = new javax.swing.JTable();
+        jLabel4 = new javax.swing.JLabel();
+        btnKembali = new javax.swing.JButton();
+        jLabel3 = new javax.swing.JLabel();
+        textFieldKapasitas = new javax.swing.JTextField();
+
+        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+
+        jLabel1.setText("Kode Ruangan ");
+
+        jLabel2.setText("Gedung");
+
+        btnTambah.setText("Tambah");
+        btnTambah.addActionListener(this::btnTambahActionPerformed);
+
+        btnUbah.setText("Ubah");
+        btnUbah.addActionListener(this::btnUbahActionPerformed);
+
+        btnHapus.setText("Hapus");
+        btnHapus.addActionListener(this::btnHapusActionPerformed);
+
+        btnReset.setText("Reset");
+        btnReset.addActionListener(this::btnResetActionPerformed);
+
+        btnMuat.setText("Muat Ulang");
+        btnMuat.addActionListener(this::btnMuatActionPerformed);
+
+        tblFakultas.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null},
+                {null, null, null},
+                {null, null, null},
+                {null, null, null}
+            },
+            new String [] {
+                "Kode", "Nama Fakultas", "Kapasitas"
+            }
+        ) {
+            Class[] types = new Class [] {
+                java.lang.String.class, java.lang.String.class, java.lang.Integer.class
+            };
+            boolean[] canEdit = new boolean [] {
+                false, false, false
+            };
+
+            public Class getColumnClass(int columnIndex) {
+                return types [columnIndex];
+            }
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        tblFakultas.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        jScrollPane1.setViewportView(tblFakultas);
+
+        jLabel4.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        jLabel4.setText("KELOLA RUANGAN");
+
+        btnKembali.setText("Kembali");
+        btnKembali.addActionListener(this::btnKembaliActionPerformed);
+
+        jLabel3.setText("Kapasitas");
+
+        textFieldKapasitas.addActionListener(this::textFieldKapasitasActionPerformed);
+
+        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
+        getContentPane().setLayout(layout);
+        layout.setHorizontalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(layout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(layout.createSequentialGroup()
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(jLabel1)
+                            .addComponent(jLabel2))
+                        .addGap(48, 48, 48)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(txtKode, javax.swing.GroupLayout.PREFERRED_SIZE, 75, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(txtNama, javax.swing.GroupLayout.PREFERRED_SIZE, 282, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addContainerGap(183, Short.MAX_VALUE))
+                    .addGroup(layout.createSequentialGroup()
+                        .addComponent(jLabel4)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(btnKembali)
+                        .addGap(37, 37, 37))
+                    .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 594, Short.MAX_VALUE)
+                    .addGroup(layout.createSequentialGroup()
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                            .addGroup(layout.createSequentialGroup()
+                                .addComponent(btnTambah)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                                .addComponent(btnUbah)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                                .addComponent(btnHapus)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                                .addComponent(btnReset)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                                .addComponent(btnMuat))
+                            .addGroup(layout.createSequentialGroup()
+                                .addComponent(jLabel3)
+                                .addGap(80, 80, 80)
+                                .addComponent(textFieldKapasitas)
+                                .addGap(17, 17, 17)))
+                        .addGap(0, 0, Short.MAX_VALUE))))
+        );
+        layout.setVerticalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(layout.createSequentialGroup()
+                .addGap(15, 15, 15)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel4)
+                    .addComponent(btnKembali))
+                .addGap(18, 18, 18)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel1)
+                    .addComponent(txtKode, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel2)
+                    .addComponent(txtNama, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel3)
+                    .addComponent(textFieldKapasitas, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 24, Short.MAX_VALUE)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(btnTambah)
+                    .addComponent(btnUbah)
+                    .addComponent(btnHapus)
+                    .addComponent(btnReset)
+                    .addComponent(btnMuat))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 229, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(37, 37, 37))
+        );
+
+        pack();
+    }// </editor-fold>//GEN-END:initComponents
+
+    private void btnTambahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTambahActionPerformed
+        try {
+            viewModel.addRuangan(txtKode.getText(), txtNama.getText(), "30");
+            kosongkanForm();
+        } catch (IllegalArgumentException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage(), "Validasi", JOptionPane.WARNING_MESSAGE);
+        } catch (SQLException e) {
+            tampilkanError(e);
+        }
+    }//GEN-LAST:event_btnTambahActionPerformed
+
+    private void btnUbahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUbahActionPerformed
+        int row = tblFakultas.getSelectedRow();
+        if (row < 0) {
+            JOptionPane.showMessageDialog(this, "Pilih data di tabel terlebih dahulu.");
+            return;
+        }
+        Ruangan terpilih = viewModel.getRuanganList().get(row);
+        try {
+            viewModel.updateRuangan(
+                    terpilih.getIdRuangan(),
+                    txtKode.getText(),
+                    txtNama.getText(),
+                    textFieldKapasitas.getText()
+            );
+            kosongkanForm();
+        } catch (IllegalArgumentException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage(), "Validasi", JOptionPane.WARNING_MESSAGE);
+        } catch (SQLException e) {
+            tampilkanError(e);
+        }
+    }//GEN-LAST:event_btnUbahActionPerformed
+
+    private void btnHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHapusActionPerformed
+       int row = tblFakultas.getSelectedRow();
+        if (row < 0) {
+            JOptionPane.showMessageDialog(this, "Pilih data di tabel terlebih dahulu.");
+            return;
+        }
+        if (JOptionPane.showConfirmDialog(this, "Hapus data yang dipilih?", "Konfirmasi",
+                JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) {
+            return;
+        }
+        try {
+            viewModel.deleteRuangan(viewModel.getRuanganList().get(row).getIdRuangan());
+            kosongkanForm();
+        } catch (IllegalArgumentException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage(), "Validasi", JOptionPane.WARNING_MESSAGE);
+        } catch (SQLException e) {
+            tampilkanError(e);
+        }
+    }//GEN-LAST:event_btnHapusActionPerformed
+
+    private void btnResetActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnResetActionPerformed
+        kosongkanForm();
+    }//GEN-LAST:event_btnResetActionPerformed
+
+    private void btnMuatActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMuatActionPerformed
+        muatData();
+    }//GEN-LAST:event_btnMuatActionPerformed
+
+    private void btnKembaliActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnKembaliActionPerformed
+        dispose();
+    }//GEN-LAST:event_btnKembaliActionPerformed
+
+    private void textFieldKapasitasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_textFieldKapasitasActionPerformed
+       
+    }//GEN-LAST:event_textFieldKapasitasActionPerformed
+
+    /**
+     * @param args the command line arguments
+     */
+    public static void main(String args[]) {
+        /* Set the Nimbus look and feel */
+        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
+        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
+         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
+         */
+        try {
+            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
+                if ("Nimbus".equals(info.getName())) {
+                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
+                    break;
+                }
+            }
+        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
+            logger.log(java.util.logging.Level.SEVERE, null, ex);
+        }
+        //</editor-fold>
+
+        /* Create and display the form */
+        java.awt.EventQueue.invokeLater(() -> new RuanganView().setVisible(true));
+    }
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnHapus;
+    private javax.swing.JButton btnKembali;
+    private javax.swing.JButton btnMuat;
+    private javax.swing.JButton btnReset;
+    private javax.swing.JButton btnTambah;
+    private javax.swing.JButton btnUbah;
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel2;
+    private javax.swing.JLabel jLabel3;
+    private javax.swing.JLabel jLabel4;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JTable tblFakultas;
+    private javax.swing.JTextField textFieldKapasitas;
+    private javax.swing.JTextField txtKode;
+    private javax.swing.JTextField txtNama;
+    // End of variables declaration//GEN-END:variables
+}

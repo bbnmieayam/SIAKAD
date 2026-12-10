@@ -8,6 +8,18 @@ import viewmodel.KstViewModel;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 import java.time.format.DateTimeFormatter;
+import config.DatabaseConnection;
+import dao.MahasiswaDAO;
+import dao.PeriodeDAO;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+import javax.swing.DefaultComboBoxModel;
+import model.Mahasiswa;
+import model.Periode;
 /**
  *
  * @author robbe
@@ -22,8 +34,141 @@ public class KstView extends javax.swing.JFrame {
     /**
      * Creates new form KstAdminView
      */
+    private final List<Periode> listPeriode = new ArrayList<>();
+    private final List<JadwalItem> listJadwal = new ArrayList<>();
+    private int idMahasiswa = -1;
+    private boolean isLoading = false;
+
+    /** Konstruktor tanpa argumen (untuk NetBeans designer). */
     public KstView() {
+        this(-1);
+    }
+
+    /** Dipakai dari menu mahasiswa: new KstView(user.getIdUser()). */
+    public KstView(int idUser) {
         initComponents();
+        setLocationRelativeTo(null);
+        aturTabel();
+        jTable1.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting() && vm != null) {
+                int row = jTable1.getSelectedRow();
+                vm.pilihKst(row >= 0 && row < vm.getDaftarKst().size()
+                        ? vm.getDaftarKst().get(row) : null);
+            }
+        });
+        jComboBox1.addActionListener(e -> {
+            if (!isLoading) {
+                muatSesi();
+            }
+        });
+        cariMahasiswa(idUser);
+    }
+
+    private void cariMahasiswa(int idUser) {
+        if (idUser <= 0) {
+            labelStatus.setText("Akun mahasiswa tidak dikenali.");
+            return;
+        }
+        try {
+            Mahasiswa m = new MahasiswaDAO().getByIdUser(idUser);
+            if (m == null) {
+                labelStatus.setText("Akun ini belum terhubung ke data mahasiswa.");
+                return;
+            }
+            idMahasiswa = m.getIdMahasiswa();
+            nama.setText(m.getNim() + " - " + m.getNama());
+            muatPeriode();
+        } catch (SQLException e) {
+            labelStatus.setText("Gagal memuat data mahasiswa.");
+            JOptionPane.showMessageDialog(this, e.getMessage(),
+                    "Kesalahan", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void muatPeriode() throws SQLException {
+        isLoading = true;
+        listPeriode.clear();
+        DefaultComboBoxModel<String> cb = new DefaultComboBoxModel<>();
+        int pilih = 0;
+        boolean ditemukan = false;
+        for (Periode p : new PeriodeDAO().findAll()) {
+            if (p.isAktif() && !ditemukan) {
+                ditemukan = true;
+                pilih = listPeriode.size();
+            }
+            listPeriode.add(p);
+            cb.addElement(p.toString());
+        }
+        jComboBox1.setModel(cb);
+        if (!listPeriode.isEmpty()) {
+            jComboBox1.setSelectedIndex(pilih);
+        }
+        isLoading = false;
+        muatSesi();
+    }
+
+    private void muatSesi() {
+        int idx = jComboBox1.getSelectedIndex();
+        if (idMahasiswa <= 0 || idx < 0 || idx >= listPeriode.size()) {
+            model.setRowCount(0);
+            return;
+        }
+        int idPeriode = listPeriode.get(idx).getIdPeriode();
+        vm = new KstViewModel(idMahasiswa, idPeriode);
+        muatJadwal(idPeriode);
+        muatData();
+    }
+
+    private void muatJadwal(int idPeriode) {
+        isLoading = true;
+        listJadwal.clear();
+        DefaultComboBoxModel<String> cb = new DefaultComboBoxModel<>();
+        cb.addElement("-- Pilih Jadwal Kelas --");
+        String sql = "SELECT j.id_jadwal, j.kelas, j.kuota, mk.kode_mk, mk.nama_mk, mk.sks, "
+                + "(SELECT COUNT(*) FROM kst k WHERE k.id_jadwal = j.id_jadwal) AS terisi "
+                + "FROM jadwal j JOIN mata_kuliah mk ON j.id_mk = mk.id_mk "
+                + "WHERE j.id_periode = ? ORDER BY mk.kode_mk, j.kelas";
+        try (Connection c = DatabaseConnection.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setInt(1, idPeriode);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    JadwalItem j = new JadwalItem(rs.getInt("id_jadwal"),
+                            rs.getString("kode_mk"), rs.getString("nama_mk"),
+                            rs.getString("kelas"), rs.getInt("sks"),
+                            rs.getInt("kuota"), rs.getInt("terisi"));
+                    listJadwal.add(j);
+                    cb.addElement(j.toString());
+                }
+            }
+        } catch (SQLException e) {
+            labelStatus.setText("Gagal memuat jadwal: " + e.getMessage());
+        }
+        jComboBox3.setModel(cb);
+        jComboBox3.setSelectedIndex(0);
+        isLoading = false;
+    }
+
+    private static class JadwalItem {
+        final int idJadwal, sks, kuota, terisi;
+        final String kodeMk, namaMk, kelas;
+
+        JadwalItem(int idJadwal, String kodeMk, String namaMk, String kelas,
+                   int sks, int kuota, int terisi) {
+            this.idJadwal = idJadwal;
+            this.kodeMk = kodeMk;
+            this.namaMk = namaMk;
+            this.kelas = kelas;
+            this.sks = sks;
+            this.kuota = kuota;
+            this.terisi = terisi;
+        }
+
+        @Override
+        public String toString() {
+            return kodeMk + " - " + namaMk + " (" + kelas + ") [" + sks
+                    + " SKS | Kuota: " + terisi + "/" + kuota + "]";
+        }
     }
     private void aturTabel() {
 
@@ -76,12 +221,15 @@ public class KstView extends javax.swing.JFrame {
             : "-"
     });
 }
+            
 
         // Menampilkan total SKS
-        jLabel11.setText(vm.getTotalSks() + " SKS");
+        jLabel11.setText(String.valueOf(vm.getTotalSks()));
 
         // Menampilkan status
         labelStatus.setText(vm.getPesan());
+        
+        
 
     } catch (Exception e) {
 
@@ -305,7 +453,7 @@ public class KstView extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void BatalActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BatalActionPerformed
-         int baris = jTable1.getSelectedRow();
+          int baris = jTable1.getSelectedRow();
 
     if (baris == -1) {
 
@@ -325,13 +473,22 @@ public class KstView extends javax.swing.JFrame {
     );
 
     if (konfirmasi == JOptionPane.YES_OPTION) {
-
-        // Proses pembatalan akan dihubungkan ke ViewModel.
+        vm.pilihKst(vm.getDaftarKst().get(baris));
+        boolean ok = vm.batalAmbil();
+        muatData();
+        labelStatus.setText(vm.getPesan());
+        if (ok) {
+            muatJadwal(listPeriode.get(jComboBox1.getSelectedIndex()).getIdPeriode());
+        }
     }
     }//GEN-LAST:event_BatalActionPerformed
 
     private void ambilActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ambilActionPerformed
-       if (jComboBox3.getSelectedItem() == null) {
+       if (vm == null) {
+        JOptionPane.showMessageDialog(this, "Pilih periode terlebih dahulu.");
+        return;
+       }
+       if (jComboBox3.getSelectedIndex() <= 0) {
 
         JOptionPane.showMessageDialog(
             this,
@@ -339,12 +496,19 @@ public class KstView extends javax.swing.JFrame {
         );
 
         return;
+       }
+       JadwalItem item = listJadwal.get(jComboBox3.getSelectedIndex() - 1);
+        boolean ok = vm.ambilMataKuliah(item.idJadwal, item.sks, item.kuota);
+        muatData();
+        labelStatus.setText(vm.getPesan());
+        if (ok) {
+            muatJadwal(listPeriode.get(jComboBox1.getSelectedIndex()).getIdPeriode());
     }
-
+       
     }//GEN-LAST:event_ambilActionPerformed
 
     private void KeluarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_KeluarActionPerformed
-         int konfirmasi = JOptionPane.showConfirmDialog(
+        int konfirmasi = JOptionPane.showConfirmDialog(
         this,
         "Apakah Anda yakin ingin keluar?",
         "Konfirmasi Keluar",
@@ -376,7 +540,7 @@ public class KstView extends javax.swing.JFrame {
             logger.log(java.util.logging.Level.SEVERE, null, ex);
         }
         //</editor-fold>
-
+      
         /* Create and display the form */
         java.awt.EventQueue.invokeLater(() -> new KstView().setVisible(true));
     }

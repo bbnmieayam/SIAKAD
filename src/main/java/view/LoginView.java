@@ -86,7 +86,7 @@ public class LoginView extends javax.swing.JFrame {
         textFieldUsername.addActionListener(this::textFieldUsernameActionPerformed);
 
         labelUsername.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
-        labelUsername.setText("Username (NIM / NIDN)");
+        labelUsername.setText("Username (NIM)");
 
         labelPassword.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         labelPassword.setText("Password");

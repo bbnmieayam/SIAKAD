@@ -38,4 +38,45 @@ public class RuanganDAO {
 
         return daftar;
     }
+    
+    public void insert(Ruangan ruangan) throws SQLException {
+        String sql = "INSERT INTO ruangan (kode_ruangan, gedung, kapasitas) VALUES (?, ?, ?)";
+
+        try (
+            Connection connection = DatabaseConnection.getConnection();
+            PreparedStatement preparedStatement = connection.prepareStatement(sql)
+        ) {
+            preparedStatement.setString(1, ruangan.getKodeRuangan());
+            preparedStatement.setString(2, ruangan.getGedung());
+            preparedStatement.setInt(3, ruangan.getKapasitas());
+            preparedStatement.executeUpdate();
+        }
+    }
+
+    public void update(Ruangan ruangan) throws SQLException {
+        String sql = "UPDATE ruangan SET kode_ruangan = ?, gedung = ?, kapasitas = ? WHERE id_ruangan = ?";
+
+        try (
+            Connection connection = DatabaseConnection.getConnection();
+            PreparedStatement preparedStatement = connection.prepareStatement(sql)
+        ) {
+            preparedStatement.setString(1, ruangan.getKodeRuangan());
+            preparedStatement.setString(2, ruangan.getGedung());
+            preparedStatement.setInt(3, ruangan.getKapasitas());
+            preparedStatement.setInt(4, ruangan.getIdRuangan());
+            preparedStatement.executeUpdate();
+        }
+    }
+
+    public void delete(int idRuangan) throws SQLException {
+        String sql = "DELETE FROM ruangan WHERE id_ruangan = ?";
+
+        try (
+            Connection connection = DatabaseConnection.getConnection();
+            PreparedStatement preparedStatement = connection.prepareStatement(sql)
+        ) {
+            preparedStatement.setInt(1, idRuangan);
+            preparedStatement.executeUpdate();
+        }
+    }
 }

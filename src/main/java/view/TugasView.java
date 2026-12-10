@@ -4,9 +4,17 @@
  */
 package view;
 
+import dao.KstDAO;
+import dao.MahasiswaDAO;
+import dao.PengumpulanTugasDAO;
+import java.sql.SQLException;
 import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
+import java.util.Map;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
+import model.Kst;
+import model.Mahasiswa;
 import model.Tugas;
 import viewmodel.TugasViewModel;
 /**
@@ -18,38 +26,68 @@ public class TugasView extends javax.swing.JFrame {
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(TugasView.class.getName());
 
     private final TugasViewModel vm = new TugasViewModel();
-    private int idMahasiswa;
-    private int idKst;
-    private final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
+private final PengumpulanTugasDAO pengumpulanDAO = new PengumpulanTugasDAO();
+// idJadwal -> idKst milik mahasiswa yang login
+private final Map<Integer, Integer> kstPerJadwal = new HashMap<>();
+private int idMahasiswa;
+private final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
 
-    // Constructor default (untuk testing / preview NetBeans)
-    public TugasView() {
-        initComponents();
-        aturKomponenAwal();
-    }
+public TugasView() {
+    initComponents();
+    aturKomponenAwal();
+}
 
-    // Constructor utama dipanggil dari Dashboard Mahasiswa
-    public TugasView(int idMahasiswa, int idKst) {
-        initComponents();
-        this.idMahasiswa = idMahasiswa;
-        this.idKst = idKst;
-        aturKomponenAwal();
-        muatData();
-    }
-
-    private void aturKomponenAwal() {
-        setLocationRelativeTo(null);
-        // Pastikan kolom link bisa diisi oleh mahasiswa
-        textFieldLink.setEditable(true);
-        comboBoxTugas.removeAllItems();
-    }
-
-    private void muatData() {
-        vm.loadByMahasiswa(idMahasiswa);
-
-        if (!vm.getPesan().isEmpty()) {
-            JOptionPane.showMessageDialog(this, vm.getPesan());
+// dipakai dari menu: new TugasView(user.getIdUser())
+public TugasView(int idUser) {
+    this();
+    try {
+        Mahasiswa m = new MahasiswaDAO().getByIdUser(idUser);
+        if (m == null) {
+            JOptionPane.showMessageDialog(this,
+                    "Data mahasiswa untuk akun ini belum ada.", "Validasi",
+                    JOptionPane.WARNING_MESSAGE);
             return;
+        }
+        idMahasiswa = m.getIdMahasiswa();
+        muatData();
+    } catch (SQLException e) {
+        JOptionPane.showMessageDialog(this, "Database error: " + e.getMessage(),
+                "Error", JOptionPane.ERROR_MESSAGE);
+    }
+}
+
+private void aturKomponenAwal() {
+    setLocationRelativeTo(null);
+    textFieldLink.setEditable(true);
+    comboBoxTugas.removeAllItems();
+
+    tableTugas.setModel(new DefaultTableModel(
+            new Object[][]{},
+            new String[]{"Matakuliah", "Tugas", "Batas Kumpul", "Status"}) {
+        @Override
+        public boolean isCellEditable(int row, int column) {
+            return false;
+        }
+
+        @Override
+        public Class<?> getColumnClass(int columnIndex) {
+            return columnIndex == 3 ? Boolean.class : Object.class;
+        }
+    });
+}
+
+private void muatData() {
+    vm.loadByMahasiswa(idMahasiswa);
+
+    if (!vm.getPesan().isEmpty()) {
+        JOptionPane.showMessageDialog(this, vm.getPesan());
+        return;
+    }
+
+    try {
+        kstPerJadwal.clear();
+        for (Kst k : new KstDAO().findByMahasiswa(idMahasiswa)) {
+            kstPerJadwal.put(k.getIdJadwal(), k.getIdKst());
         }
 
         DefaultTableModel tableModel = (DefaultTableModel) tableTugas.getModel();
@@ -58,47 +96,50 @@ public class TugasView extends javax.swing.JFrame {
 
         for (Tugas t : vm.getDaftarTugas()) {
             String batas = (t.getBatasKumpul() != null)
-                    ? t.getBatasKumpul().format(formatter)
-                    : "-";
-            boolean sudahKumpul = vm.kumpulkan(t, idKst);
+                    ? t.getBatasKumpul().format(formatter) : "-";
+            Integer idKst = kstPerJadwal.get(t.getIdJadwal());
+            boolean sudahKumpul = idKst != null
+                    && pengumpulanDAO.exists(t.getIdTugas(), idKst);
 
             tableModel.addRow(new Object[]{
-                t.getNamaMk(),
-                t.getJudul(),
-                batas,
-                sudahKumpul
+                t.getNamaMk(), t.getJudul(), batas, sudahKumpul
             });
-
-            // Masukkan judul tugas ke ComboBox
-            comboBoxTugas.addItem(t.getJudul());
+            comboBoxTugas.addItem(t.getNamaMk() + " - " + t.getJudul());
         }
+    } catch (SQLException e) {
+        JOptionPane.showMessageDialog(this, "Database error: " + e.getMessage(),
+                "Error", JOptionPane.ERROR_MESSAGE);
+    }
+}
+
+private void kumpulkanTugas() {
+    int index = comboBoxTugas.getSelectedIndex();
+    if (index == -1) {
+        JOptionPane.showMessageDialog(this, "Pilih tugas terlebih dahulu.");
+        return;
     }
 
-    private void kumpulkanTugas() {
-        int index = comboBoxTugas.getSelectedIndex();
-
-        if (index == -1) {
-            JOptionPane.showMessageDialog(this, "Pilih tugas terlebih dahulu.");
-            return;
-        }
-
-        Tugas tugasDipilih = vm.getDaftarTugas().get(index);
-        String linkTugas = textFieldLink.getText().trim();
-
-        if (linkTugas.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Masukkan link tugas.");
-            return;
-        }
-
-        // Sesuai signature TugasViewModel: kumpulkan(Tugas, int)
-        boolean berhasil = vm.kumpulkan(tugasDipilih, idKst);
-        JOptionPane.showMessageDialog(this, vm.getPesan());
-
-        if (berhasil) {
-            textFieldLink.setText("");
-            muatData();
-        }
+    Tugas tugasDipilih = vm.getDaftarTugas().get(index);
+    String linkTugas = textFieldLink.getText().trim();
+    if (linkTugas.isEmpty()) {
+        JOptionPane.showMessageDialog(this, "Masukkan link tugas.");
+        return;
     }
+
+    Integer idKst = kstPerJadwal.get(tugasDipilih.getIdJadwal());
+    if (idKst == null) {
+        JOptionPane.showMessageDialog(this, "Anda tidak terdaftar di kelas tugas ini.");
+        return;
+    }
+
+    boolean berhasil = vm.kumpulkan(tugasDipilih, idKst);
+    JOptionPane.showMessageDialog(this, vm.getPesan());
+
+    if (berhasil) {
+        textFieldLink.setText("");
+        muatData();
+    }
+}
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always

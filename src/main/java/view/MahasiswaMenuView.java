@@ -1,5 +1,6 @@
 package view;
 
+import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 import model.User;
 
@@ -136,17 +137,17 @@ public class MahasiswaMenuView extends javax.swing.JFrame {
 
     private void buttonKstActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_buttonKstActionPerformed
         // ganti dengan form KST khusus mahasiswa kalau sudah dibuat
-        JOptionPane.showMessageDialog(this, "Form KST mahasiswa belum tersedia.");
+          bukaForm(new KstView(userLogin != null ? userLogin.getIdUser() : -1));
     }//GEN-LAST:event_buttonKstActionPerformed
 
     private void buttonTugasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_buttonTugasActionPerformed
         // ganti dengan form Tugas khusus mahasiswa kalau sudah dibuat
-        JOptionPane.showMessageDialog(this, "Form Tugas mahasiswa belum tersedia.");
+        bukaForm(new TugasView(userLogin != null ? userLogin.getIdUser() : -1));
     }//GEN-LAST:event_buttonTugasActionPerformed
 
     private void buttonNilaiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_buttonNilaiActionPerformed
         // ganti dengan form Nilai khusus mahasiswa kalau sudah dibuat
-        JOptionPane.showMessageDialog(this, "Form Nilai mahasiswa belum tersedia.");
+        bukaForm(new NilaiView(userLogin != null ? userLogin.getIdUser() : -1));
     }//GEN-LAST:event_buttonNilaiActionPerformed
 
     private void buttonLogoutActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_buttonLogoutActionPerformed
@@ -158,6 +159,12 @@ public class MahasiswaMenuView extends javax.swing.JFrame {
         dispose();
     }//GEN-LAST:event_buttonLogoutActionPerformed
 
+    private void bukaForm(JFrame form) {
+        form.setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        form.setLocationRelativeTo(this);
+        form.setVisible(true);
+    }
+    
     public static void main(String args[]) {
         java.awt.EventQueue.invokeLater(() -> new MahasiswaMenuView().setVisible(true));
     }
