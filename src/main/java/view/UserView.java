@@ -126,6 +126,7 @@ public class UserView extends javax.swing.JFrame {
         tableUser = new javax.swing.JTable();
         jCheckBox1 = new javax.swing.JCheckBox();
         checkBoxAkunAktif = new javax.swing.JCheckBox();
+        btnKembali = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -186,6 +187,9 @@ public class UserView extends javax.swing.JFrame {
         checkBoxAkunAktif.setText("Akun Aktif");
         checkBoxAkunAktif.addActionListener(this::checkBoxAkunAktifActionPerformed);
 
+        btnKembali.setText("Kembali");
+        btnKembali.addActionListener(this::btnKembaliActionPerformed);
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
@@ -193,33 +197,39 @@ public class UserView extends javax.swing.JFrame {
             .addGroup(layout.createSequentialGroup()
                 .addGap(16, 16, 16)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(labelFormUser)
-                    .addGroup(layout.createSequentialGroup()
-                        .addGap(337, 337, 337)
-                        .addComponent(jCheckBox1, javax.swing.GroupLayout.PREFERRED_SIZE, 84, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(layout.createSequentialGroup()
-                        .addComponent(buttonTambah)
-                        .addGap(18, 18, 18)
-                        .addComponent(buttonUbah)
-                        .addGap(18, 18, 18)
-                        .addComponent(buttonHapus)
-                        .addGap(18, 18, 18)
-                        .addComponent(buttonReset)
-                        .addGap(18, 18, 18)
-                        .addComponent(buttonMuatUlang))
                     .addGroup(layout.createSequentialGroup()
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(labelUsername)
-                            .addComponent(labelPassword)
-                            .addComponent(labelRole))
-                        .addGap(22, 22, 22)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                            .addComponent(textFieldUsername)
-                            .addComponent(passwordFieldPassword)
-                            .addComponent(comboBoxRole, 0, 289, Short.MAX_VALUE))
-                        .addGap(18, 18, 18)
-                        .addComponent(checkBoxAkunAktif, javax.swing.GroupLayout.PREFERRED_SIZE, 84, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addContainerGap(59, Short.MAX_VALUE))
+                            .addGroup(layout.createSequentialGroup()
+                                .addGap(337, 337, 337)
+                                .addComponent(jCheckBox1, javax.swing.GroupLayout.PREFERRED_SIZE, 84, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addGroup(layout.createSequentialGroup()
+                                .addComponent(buttonTambah)
+                                .addGap(18, 18, 18)
+                                .addComponent(buttonUbah)
+                                .addGap(18, 18, 18)
+                                .addComponent(buttonHapus)
+                                .addGap(18, 18, 18)
+                                .addComponent(buttonReset)
+                                .addGap(18, 18, 18)
+                                .addComponent(buttonMuatUlang))
+                            .addGroup(layout.createSequentialGroup()
+                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(labelUsername)
+                                    .addComponent(labelPassword)
+                                    .addComponent(labelRole))
+                                .addGap(22, 22, 22)
+                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                    .addComponent(textFieldUsername)
+                                    .addComponent(passwordFieldPassword)
+                                    .addComponent(comboBoxRole, 0, 289, Short.MAX_VALUE))
+                                .addGap(18, 18, 18)
+                                .addComponent(checkBoxAkunAktif, javax.swing.GroupLayout.PREFERRED_SIZE, 84, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addContainerGap(59, Short.MAX_VALUE))
+                    .addGroup(layout.createSequentialGroup()
+                        .addComponent(labelFormUser)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(btnKembali)
+                        .addGap(20, 20, 20))))
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
                 .addContainerGap()
                 .addComponent(jScrollPane2)
@@ -228,8 +238,10 @@ public class UserView extends javax.swing.JFrame {
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addGap(15, 15, 15)
-                .addComponent(labelFormUser)
+                .addGap(13, 13, 13)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(labelFormUser)
+                    .addComponent(btnKembali))
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(layout.createSequentialGroup()
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
@@ -351,11 +363,16 @@ public class UserView extends javax.swing.JFrame {
         // TODO add your handling code here:
     }//GEN-LAST:event_checkBoxAkunAktifActionPerformed
 
+    private void btnKembaliActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnKembaliActionPerformed
+        dispose();
+    }//GEN-LAST:event_btnKembaliActionPerformed
+
     /**
      * @param args the command line arguments
      */
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnKembali;
     private javax.swing.JButton buttonHapus;
     private javax.swing.JButton buttonMuatUlang;
     private javax.swing.JButton buttonReset;

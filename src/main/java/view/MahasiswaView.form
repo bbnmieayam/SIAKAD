@@ -26,39 +26,48 @@
           <Group type="102" attributes="0">
               <EmptySpace min="-2" pref="15" max="-2" attributes="0"/>
               <Group type="103" groupAlignment="0" attributes="0">
-                  <Group type="102" attributes="0">
-                      <Component id="buttonTambah" min="-2" max="-2" attributes="0"/>
-                      <EmptySpace type="unrelated" max="-2" attributes="0"/>
-                      <Component id="buttonUbah" min="-2" max="-2" attributes="0"/>
-                      <EmptySpace type="unrelated" max="-2" attributes="0"/>
-                      <Component id="buttonHapus" min="-2" max="-2" attributes="0"/>
-                      <EmptySpace type="unrelated" max="-2" attributes="0"/>
-                      <Component id="buttonReset" min="-2" max="-2" attributes="0"/>
-                      <EmptySpace type="unrelated" max="-2" attributes="0"/>
-                      <Component id="buttonMuatUlang" min="-2" max="-2" attributes="0"/>
-                  </Group>
-                  <Component id="labelKelolaMahasiswa" min="-2" max="-2" attributes="0"/>
                   <Group type="102" alignment="0" attributes="0">
                       <Group type="103" groupAlignment="0" attributes="0">
-                          <Component id="labelNim" alignment="0" min="-2" max="-2" attributes="0"/>
-                          <Component id="labelNama" alignment="0" min="-2" max="-2" attributes="0"/>
-                          <Component id="labelProgramStudi" alignment="0" min="-2" max="-2" attributes="0"/>
-                          <Component id="labelAngkatan" alignment="0" min="-2" max="-2" attributes="0"/>
-                          <Component id="labelEmail" alignment="0" min="-2" max="-2" attributes="0"/>
-                          <Component id="labelAkunLogin" alignment="0" min="-2" max="-2" attributes="0"/>
+                          <Group type="102" attributes="0">
+                              <Component id="buttonTambah" min="-2" max="-2" attributes="0"/>
+                              <EmptySpace type="unrelated" max="-2" attributes="0"/>
+                              <Component id="buttonUbah" min="-2" max="-2" attributes="0"/>
+                              <EmptySpace type="unrelated" max="-2" attributes="0"/>
+                              <Component id="buttonHapus" min="-2" max="-2" attributes="0"/>
+                              <EmptySpace type="unrelated" max="-2" attributes="0"/>
+                              <Component id="buttonReset" min="-2" max="-2" attributes="0"/>
+                              <EmptySpace type="unrelated" max="-2" attributes="0"/>
+                              <Component id="buttonMuatUlang" min="-2" max="-2" attributes="0"/>
+                          </Group>
+                          <Group type="102" alignment="0" attributes="0">
+                              <Group type="103" groupAlignment="0" attributes="0">
+                                  <Component id="labelNim" alignment="0" min="-2" max="-2" attributes="0"/>
+                                  <Component id="labelNama" alignment="0" min="-2" max="-2" attributes="0"/>
+                                  <Component id="labelProgramStudi" alignment="0" min="-2" max="-2" attributes="0"/>
+                                  <Component id="labelAngkatan" alignment="0" min="-2" max="-2" attributes="0"/>
+                                  <Component id="labelEmail" alignment="0" min="-2" max="-2" attributes="0"/>
+                                  <Component id="labelAkunLogin" alignment="0" min="-2" max="-2" attributes="0"/>
+                              </Group>
+                              <EmptySpace min="-2" pref="43" max="-2" attributes="0"/>
+                              <Group type="103" groupAlignment="0" max="-2" attributes="0">
+                                  <Component id="textFieldNim" max="32767" attributes="0"/>
+                                  <Component id="textFieldNama" max="32767" attributes="0"/>
+                                  <Component id="comboBoxProgramStudi" alignment="0" pref="255" max="32767" attributes="0"/>
+                                  <Component id="textFieldAngkatan" max="32767" attributes="0"/>
+                                  <Component id="textFieldEmail" max="32767" attributes="0"/>
+                                  <Component id="comboBoxAkunLogin" max="32767" attributes="0"/>
+                              </Group>
+                          </Group>
                       </Group>
-                      <EmptySpace min="-2" pref="43" max="-2" attributes="0"/>
-                      <Group type="103" groupAlignment="0" max="-2" attributes="0">
-                          <Component id="textFieldNim" max="32767" attributes="0"/>
-                          <Component id="textFieldNama" max="32767" attributes="0"/>
-                          <Component id="comboBoxProgramStudi" alignment="0" pref="255" max="32767" attributes="0"/>
-                          <Component id="textFieldAngkatan" max="32767" attributes="0"/>
-                          <Component id="textFieldEmail" max="32767" attributes="0"/>
-                          <Component id="comboBoxAkunLogin" max="32767" attributes="0"/>
-                      </Group>
+                      <EmptySpace max="32767" attributes="0"/>
+                  </Group>
+                  <Group type="102" alignment="0" attributes="0">
+                      <Component id="labelKelolaMahasiswa" min="-2" max="-2" attributes="0"/>
+                      <EmptySpace max="32767" attributes="0"/>
+                      <Component id="btnKembali" min="-2" max="-2" attributes="0"/>
+                      <EmptySpace min="-2" pref="18" max="-2" attributes="0"/>
                   </Group>
               </Group>
-              <EmptySpace max="32767" attributes="0"/>
           </Group>
           <Group type="102" alignment="0" attributes="0">
               <EmptySpace max="-2" attributes="0"/>
@@ -70,8 +79,11 @@
     <DimensionLayout dim="1">
       <Group type="103" groupAlignment="0" attributes="0">
           <Group type="102" alignment="0" attributes="0">
-              <EmptySpace min="-2" pref="18" max="-2" attributes="0"/>
-              <Component id="labelKelolaMahasiswa" min="-2" max="-2" attributes="0"/>
+              <EmptySpace min="-2" pref="16" max="-2" attributes="0"/>
+              <Group type="103" groupAlignment="3" attributes="0">
+                  <Component id="labelKelolaMahasiswa" alignment="3" min="-2" max="-2" attributes="0"/>
+                  <Component id="btnKembali" alignment="3" min="-2" max="-2" attributes="0"/>
+              </Group>
               <EmptySpace type="unrelated" max="-2" attributes="0"/>
               <Group type="103" groupAlignment="3" attributes="0">
                   <Component id="labelNim" alignment="3" min="-2" max="-2" attributes="0"/>
@@ -299,5 +311,13 @@
         </Component>
       </SubComponents>
     </Container>
+    <Component class="javax.swing.JButton" name="btnKembali">
+      <Properties>
+        <Property name="text" type="java.lang.String" value="Kembali"/>
+      </Properties>
+      <Events>
+        <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnKembaliActionPerformed"/>
+      </Events>
+    </Component>
   </SubComponents>
 </Form>
