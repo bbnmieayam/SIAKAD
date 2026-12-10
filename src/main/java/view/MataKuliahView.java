@@ -4,12 +4,25 @@
  */
 package view;
 
+import dao.MataKuliahDAO;
+import dao.ProdiDAO;
+import model.MataKuliah;
+import model.Prodi;
+import viewmodel.MataKuliahViewModel;
+
+import java.sql.SQLException;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
+
 /**
  *
  * @author robbe
  */
 public class MataKuliahView extends javax.swing.JFrame {
-    
+
+    private final MataKuliahViewModel viewModel
+            = new MataKuliahViewModel(new MataKuliahDAO(), new ProdiDAO());
+
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(MataKuliahView.class.getName());
 
     /**
@@ -17,6 +30,78 @@ public class MataKuliahView extends javax.swing.JFrame {
      */
     public MataKuliahView() {
         initComponents();
+
+        viewModel.addPropertyChangeListener(evt -> {
+            if ("mataKuliahList".equals(evt.getPropertyName())) {
+                isiTabel();
+            }
+        });
+
+        tblMataKuliah.getSelectionModel().addListSelectionListener(e -> {
+            int row = tblMataKuliah.getSelectedRow();
+            if (e.getValueIsAdjusting() || row < 0) {
+                return;
+            }
+            MataKuliah m = viewModel.getMataKuliahList().get(row);
+            for (int i = 0; i < cbProdi.getItemCount(); i++) {
+                if (cbProdi.getItemAt(i).getIdProdi() == m.getIdProdi()) {
+                    cbProdi.setSelectedIndex(i);
+                    break;
+                }
+            }
+            txtKode.setText(m.getKodeMk());
+            txtNama.setText(m.getNamaMk());
+            spSks.setValue(m.getSks());
+        });
+
+        muatData();
+    }
+
+    private void muatData() {
+        try {
+            cbProdi.removeAllItems();
+            for (Prodi p : viewModel.getProdiList()) {
+                cbProdi.addItem(p);
+            }
+            viewModel.loadMataKuliah();
+        } catch (SQLException e) {
+            tampilkanError(e);
+        }
+    }
+
+    private void isiTabel() {
+        DefaultTableModel model = (DefaultTableModel) tblMataKuliah.getModel();
+        model.setRowCount(0);
+        for (MataKuliah m : viewModel.getMataKuliahList()) {
+            model.addRow(new Object[]{
+                m.getKodeMk(), m.getNamaMk(), m.getSks(), m.getNamaProdi()
+            });
+        }
+    }
+
+    private void tampilkanError(SQLException e) {
+        String pesan;
+        switch (e.getErrorCode()) {
+            case 1062 ->
+                pesan = "Kode mata kuliah sudah ada.";
+            case 1451 ->
+                pesan = "Mata kuliah tidak bisa dihapus karena masih dipakai jadwal.";
+            case 1452 ->
+                pesan = "Program studi yang dipilih tidak valid.";
+            default ->
+                pesan = "Kesalahan database: " + e.getMessage();
+        }
+        JOptionPane.showMessageDialog(this, pesan, "Error", JOptionPane.ERROR_MESSAGE);
+    }
+
+    private void kosongkanForm() {
+        tblMataKuliah.clearSelection();
+        if (cbProdi.getItemCount() > 0) {
+            cbProdi.setSelectedIndex(0);
+        }
+        txtKode.setText("");
+        txtNama.setText("");
+        spSks.setValue(3);
     }
 
     /**
@@ -33,7 +118,7 @@ public class MataKuliahView extends javax.swing.JFrame {
         jLabel3 = new javax.swing.JLabel();
         jLabel4 = new javax.swing.JLabel();
         jLabel5 = new javax.swing.JLabel();
-        jComboBox1 = new javax.swing.JComboBox<>();
+        cbProdi = new javax.swing.JComboBox<>();
         txtKode = new javax.swing.JTextField();
         txtNama = new javax.swing.JTextField();
         spSks = new javax.swing.JSpinner();
@@ -59,15 +144,19 @@ public class MataKuliahView extends javax.swing.JFrame {
         jLabel5.setText("SKS");
 
         btnTambah.setText("Tambah");
+        btnTambah.addActionListener(this::btnTambahActionPerformed);
 
         btnUbah.setText("Ubah");
         btnUbah.addActionListener(this::btnUbahActionPerformed);
 
         btnHapus.setText("Hapus");
+        btnHapus.addActionListener(this::btnHapusActionPerformed);
 
         btnReset.setText("Reset");
+        btnReset.addActionListener(this::btnResetActionPerformed);
 
         btnMuat.setText("Muat Ulang");
+        btnMuat.addActionListener(this::btnMuatActionPerformed);
 
         tblMataKuliah.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -118,7 +207,7 @@ public class MataKuliahView extends javax.swing.JFrame {
                                 .addGap(18, 18, 18)
                                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                                     .addComponent(txtNama)
-                                    .addComponent(jComboBox1, 0, 259, Short.MAX_VALUE)
+                                    .addComponent(cbProdi, 0, 259, Short.MAX_VALUE)
                                     .addComponent(txtKode, javax.swing.GroupLayout.PREFERRED_SIZE, 122, javax.swing.GroupLayout.PREFERRED_SIZE)
                                     .addComponent(spSks, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE)))
                             .addGroup(layout.createSequentialGroup()
@@ -142,7 +231,7 @@ public class MataKuliahView extends javax.swing.JFrame {
                 .addGap(18, 18, 18)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel2)
-                    .addComponent(jComboBox1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(cbProdi, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel3)
@@ -171,8 +260,68 @@ public class MataKuliahView extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnUbahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUbahActionPerformed
-        // TODO add your handling code here:
+        int row = tblMataKuliah.getSelectedRow();
+        if (row < 0) {
+            JOptionPane.showMessageDialog(this, "Pilih data di tabel terlebih dahulu.");
+            return;
+        }
+        MataKuliah terpilih = viewModel.getMataKuliahList().get(row);
+        try {
+            viewModel.updateMataKuliah(
+                    terpilih.getIdMk(),
+                    (Prodi) cbProdi.getSelectedItem(),
+                    txtKode.getText(),
+                    txtNama.getText(),
+                    (Integer) spSks.getValue());
+        } catch (IllegalArgumentException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage(), "Validasi", JOptionPane.WARNING_MESSAGE);
+        } catch (SQLException e) {
+            tampilkanError(e);
+        }
     }//GEN-LAST:event_btnUbahActionPerformed
+
+    private void btnTambahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTambahActionPerformed
+        try {
+            viewModel.addMataKuliah(
+                    (Prodi) cbProdi.getSelectedItem(),
+                    txtKode.getText(),
+                    txtNama.getText(),
+                    (Integer) spSks.getValue());
+            kosongkanForm();
+        } catch (IllegalArgumentException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage(), "Validasi", JOptionPane.WARNING_MESSAGE);
+        } catch (SQLException e) {
+            tampilkanError(e);
+        }
+    }//GEN-LAST:event_btnTambahActionPerformed
+
+    private void btnHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHapusActionPerformed
+        int row = tblMataKuliah.getSelectedRow();
+        if (row < 0) {
+            JOptionPane.showMessageDialog(this, "Pilih data di tabel terlebih dahulu.");
+            return;
+        }
+        if (JOptionPane.showConfirmDialog(this, "Hapus data yang dipilih?", "Konfirmasi",
+                JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) {
+            return;
+        }
+        try {
+            viewModel.deleteMataKuliah(viewModel.getMataKuliahList().get(row).getIdMk());
+            kosongkanForm();
+        } catch (IllegalArgumentException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage(), "Validasi", JOptionPane.WARNING_MESSAGE);
+        } catch (SQLException e) {
+            tampilkanError(e);
+        }
+    }//GEN-LAST:event_btnHapusActionPerformed
+
+    private void btnResetActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnResetActionPerformed
+        kosongkanForm();
+    }//GEN-LAST:event_btnResetActionPerformed
+
+    private void btnMuatActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMuatActionPerformed
+        muatData();
+    }//GEN-LAST:event_btnMuatActionPerformed
 
     /**
      * @param args the command line arguments
@@ -205,7 +354,7 @@ public class MataKuliahView extends javax.swing.JFrame {
     private javax.swing.JButton btnReset;
     private javax.swing.JButton btnTambah;
     private javax.swing.JButton btnUbah;
-    private javax.swing.JComboBox<String> jComboBox1;
+    private javax.swing.JComboBox<model.Prodi> cbProdi;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;

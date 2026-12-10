@@ -4,12 +4,23 @@
  */
 package view;
 
+import dao.PeriodeDAO;
+import model.Periode;
+import viewmodel.PeriodeViewModel;
+
+import java.sql.SQLException;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
+
 /**
  *
  * @author robbe
  */
 public class PeriodeView extends javax.swing.JFrame {
-    
+
+    private final PeriodeViewModel viewModel
+            = new PeriodeViewModel(new PeriodeDAO());
+
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(PeriodeView.class.getName());
 
     /**
@@ -17,6 +28,73 @@ public class PeriodeView extends javax.swing.JFrame {
      */
     public PeriodeView() {
         initComponents();
+        cbSemester.setModel(new javax.swing.DefaultComboBoxModel<>(PeriodeViewModel.SEMESTER));
+
+        viewModel.addPropertyChangeListener(evt -> {
+            if ("periodeList".equals(evt.getPropertyName())) {
+                isiTabel();
+            }
+        });
+
+        // Klik baris tabel: form terisi dari baris itu
+        tblPeriode.getSelectionModel().addListSelectionListener(e -> {
+            int row = tblPeriode.getSelectedRow();
+            if (e.getValueIsAdjusting() || row < 0) {
+                return;
+            }
+            Periode p = viewModel.getPeriodeList().get(row);
+            txtTahun.setText(p.getTahunAjaran());
+            cbSemester.setSelectedItem(p.getSemester());
+            txtMulai.setText(p.getTglMulai().toString());
+            txtSelesai.setText(p.getTglSelesai().toString());
+            chkAktif.setSelected(p.isAktif());
+        });
+
+        muatData();
+    }
+
+    private void muatData() {
+        try {
+            viewModel.loadPeriode();
+        } catch (SQLException e) {
+            tampilkanError(e);
+        }
+    }
+
+    private void isiTabel() {
+        DefaultTableModel model = (DefaultTableModel) tblPeriode.getModel();
+        model.setRowCount(0);
+        for (Periode p : viewModel.getPeriodeList()) {
+            model.addRow(new Object[]{
+                p.getTahunAjaran(),
+                p.getSemester(),
+                p.getTglMulai(),
+                p.getTglSelesai(),
+                p.isAktif() ? "Ya" : "Tidak"
+            });
+        }
+    }
+
+    private void tampilkanError(SQLException e) {
+        String pesan;
+        switch (e.getErrorCode()) {
+            case 1062 ->
+                pesan = "Periode dengan tahun ajaran dan semester tersebut sudah ada.";
+            case 1451 ->
+                pesan = "Periode tidak bisa dihapus karena masih dipakai jadwal.";
+            default ->
+                pesan = "Kesalahan database: " + e.getMessage();
+        }
+        JOptionPane.showMessageDialog(this, pesan, "Error", JOptionPane.ERROR_MESSAGE);
+    }
+
+    private void kosongkanForm() {
+        tblPeriode.clearSelection();
+        txtTahun.setText("");
+        cbSemester.setSelectedIndex(0);
+        txtMulai.setText("");
+        txtSelesai.setText("");
+        chkAktif.setSelected(false);
     }
 
     /**
@@ -86,15 +164,19 @@ public class PeriodeView extends javax.swing.JFrame {
         chkAktif.setText("Periode Aktif");
 
         btnTambah.setText("Tambah");
+        btnTambah.addActionListener(this::btnTambahActionPerformed);
 
         btnUbah.setText("Ubah");
         btnUbah.addActionListener(this::btnUbahActionPerformed);
 
         btnHapus.setText("Hapus");
+        btnHapus.addActionListener(this::btnHapusActionPerformed);
 
         btnReset.setText("Reset");
+        btnReset.addActionListener(this::btnResetActionPerformed);
 
         btnMuat.setText("Muat Ulang");
+        btnMuat.addActionListener(this::btnMuatActionPerformed);
 
         tblPeriode.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -205,8 +287,70 @@ public class PeriodeView extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnUbahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUbahActionPerformed
-        // TODO add your handling code here:
+        int row = tblPeriode.getSelectedRow();
+        if (row < 0) {
+            JOptionPane.showMessageDialog(this, "Pilih data di tabel terlebih dahulu.");
+            return;
+        }
+        Periode terpilih = viewModel.getPeriodeList().get(row);
+        try {
+            viewModel.updatePeriode(
+                    terpilih.getIdPeriode(),
+                    txtTahun.getText(),
+                    (String) cbSemester.getSelectedItem(),
+                    txtMulai.getText(),
+                    txtSelesai.getText(),
+                    chkAktif.isSelected());
+        } catch (IllegalArgumentException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage(), "Validasi", JOptionPane.WARNING_MESSAGE);
+        } catch (SQLException e) {
+            tampilkanError(e);
+        }
     }//GEN-LAST:event_btnUbahActionPerformed
+
+    private void btnTambahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTambahActionPerformed
+        try {
+            viewModel.addPeriode(
+                    txtTahun.getText(),
+                    (String) cbSemester.getSelectedItem(),
+                    txtMulai.getText(),
+                    txtSelesai.getText(),
+                    chkAktif.isSelected());
+            kosongkanForm();
+        } catch (IllegalArgumentException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage(), "Validasi", JOptionPane.WARNING_MESSAGE);
+        } catch (SQLException e) {
+            tampilkanError(e);
+        }
+    }//GEN-LAST:event_btnTambahActionPerformed
+
+    private void btnHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHapusActionPerformed
+        int row = tblPeriode.getSelectedRow();
+        if (row < 0) {
+            JOptionPane.showMessageDialog(this, "Pilih data di tabel terlebih dahulu.");
+            return;
+        }
+        if (JOptionPane.showConfirmDialog(this, "Hapus data yang dipilih?", "Konfirmasi",
+                JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) {
+            return;
+        }
+        try {
+            viewModel.deletePeriode(viewModel.getPeriodeList().get(row).getIdPeriode());
+            kosongkanForm();
+        } catch (IllegalArgumentException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage(), "Validasi", JOptionPane.WARNING_MESSAGE);
+        } catch (SQLException e) {
+            tampilkanError(e);
+        }
+    }//GEN-LAST:event_btnHapusActionPerformed
+
+    private void btnResetActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnResetActionPerformed
+        kosongkanForm();
+    }//GEN-LAST:event_btnResetActionPerformed
+
+    private void btnMuatActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMuatActionPerformed
+        muatData();
+    }//GEN-LAST:event_btnMuatActionPerformed
 
     /**
      * @param args the command line arguments
